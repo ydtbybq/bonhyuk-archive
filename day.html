@@ -4,17 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>혀기🐶 Archive - Daily Log</title>
+  <!-- 引入 OpenCC 簡繁轉換套件，供切換繁體/簡體中文翻譯使用 -->
   <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.min.js"></script>
   <style>
+    /* =========================================
+       1. 全站色彩變數與基礎版面設定
+       ========================================= */
     :root {
-      --bg: #fff8f2;
-      --card: #ffffff;
-      --orange: #ff944d;
-      --orange-deep: #eb782d;
-      --orange-soft: #fff0e3;
-      --text: #2e2824;
-      --muted: #96887f;
-      --border: #f2e3d5;
+      --bg: #fff8f2;          /* 整體頁面暖米色背景 */
+      --card: #ffffff;        /* 卡片純白背景 */
+      --orange: #ff944d;      /* 主視覺橘色 */
+      --orange-deep: #eb782d; /* 深橘色（強調文字與按鈕） */
+      --orange-soft: #fff0e3; /* 淺橘色底（選中狀態與氣泡用） */
+      --text: #2e2824;        /* 主要深棕文字色 */
+      --muted: #96887f;       /* 次要灰棕文字色 */
+      --border: #f2e3d5;      /* 邊框線條色 */
     }
     * { box-sizing: border-box; }
     body {
@@ -29,6 +33,85 @@
       max-width: 720px;
       margin: 0 auto;
     }
+
+    /* =========================================
+       2. 那年今日專屬導覽面板（僅 mode=otd 時顯示）
+       ========================================= */
+    .otd-nav-panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(255, 148, 77, 0.08);
+    }
+    .otd-date-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .otd-arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fffdfb;
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .otd-arrow-btn:hover {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange-deep);
+    }
+    .otd-mmdd-label {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--orange-deep);
+      letter-spacing: 1px;
+    }
+    .otd-year-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .otd-year-pill {
+      padding: 7px 0;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fffdfb;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .otd-year-pill:hover:not(.disabled) {
+      border-color: var(--orange);
+      color: var(--orange-deep);
+    }
+    .otd-year-pill.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(255, 148, 77, 0.25);
+    }
+    .otd-year-pill.disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      background: #f7f3f0;
+    }
+
+    /* =========================================
+       3. 頂部當日大標題與三分類 Tab 切換列
+       ========================================= */
     .day-header {
       margin-bottom: 14px;
       text-align: center;
@@ -39,8 +122,6 @@
       color: var(--text);
       white-space: pre;
     }
-
-    /* 固定 3 欄比例：正在看為淺橘色，未看為白色 */
     .emoji-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -63,7 +144,9 @@
       box-shadow: 0 4px 12px rgba(255, 148, 77, 0.16);
     }
 
-    /* 🫧 Bubble：ARTIST 橘徽章 + 혀기🐶 */
+    /* =========================================
+       4. 🫧 Bubble（泡泡訊息、貼圖與媒體樣式）
+       ========================================= */
     .bubble-row {
       display: flex;
       align-items: flex-start;
@@ -122,6 +205,17 @@
       color: var(--muted);
       white-space: nowrap;
     }
+    /* 貼圖圖片樣式（無放大、無下載，僅純展示） */
+    .sticker-img {
+      max-width: 148px;
+      max-height: 148px;
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
     .sticker-placeholder {
       background: var(--orange-soft);
       border: 1px dashed #ffb98a;
@@ -131,7 +225,7 @@
       font-size: 0.85rem;
     }
 
-    /* 泡泡無框媒體 / 翻譯區塊 */
+    /* 泡泡無框圖片 / 影片 / 語音與翻譯卡片 */
     .standalone-media-wrap {
       max-width: 78%;
     }
@@ -197,7 +291,9 @@
       border: 0;
     }
 
-    /* 💭 SNS */
+    /* =========================================
+       5. 💭 SNS 貼文卡片、長文折疊與多圖輪播
+       ========================================= */
     .sns-block {
       margin-bottom: 18px;
     }
@@ -236,8 +332,6 @@
       border-top: 1px dashed #e5d4c6;
       margin: 9px 0;
     }
-
-    /* 5 行長文折疊 */
     .collapsible-text {
       display: -webkit-box;
       -webkit-box-orient: vertical;
@@ -258,8 +352,6 @@
       padding: 4px 0 0;
       cursor: pointer;
     }
-
-    /* SNS 左右滑動輪播 */
     .carousel-wrap {
       position: relative;
       margin-top: 10px;
@@ -312,8 +404,6 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-
-    /* Reply / Quote 收合 */
     .replies-box {
       margin-top: 10px;
       padding-top: 10px;
@@ -343,7 +433,6 @@
       padding: 10px 12px;
       margin-bottom: 8px;
     }
-
     .sns-footer {
       display: flex;
       justify-content: flex-end;
@@ -360,7 +449,9 @@
       padding: 3px 10px;
     }
 
-    /* 🎞️ Media 列表 */
+    /* =========================================
+       6. 🎞️ Media 媒體影音列表卡片
+       ========================================= */
     .media-item-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -415,7 +506,9 @@
     }
     .p-btn.wb { color: #1f1b18; }
 
-    /* 底部導覽列 */
+    /* =========================================
+       7. 底部固定導覽列與圖片放大燈箱
+       ========================================= */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -454,8 +547,6 @@
       border-color: #ffd4b3;
       color: var(--orange-deep);
     }
-
-    /* 圖片放大燈箱 */
     .img-zoom-modal {
       position: fixed;
       inset: 0;
@@ -477,14 +568,29 @@
 </head>
 <body>
   <div class="container">
+    <!-- 【區塊一】那年今日專屬導覽面板（僅 mode=otd 時顯示） -->
+    <section class="otd-nav-panel" id="otdNavPanel" style="display:none;">
+      <div class="otd-date-controls">
+        <button class="otd-arrow-btn" id="otdPrevDate" title="前一天">‹</button>
+        <div class="otd-mmdd-label" id="otdMmddLabel">01 · 01</div>
+        <button class="otd-arrow-btn" id="otdNextDate" title="後一天">›</button>
+      </div>
+      <div class="otd-year-tabs" id="otdYearTabs"></div>
+    </section>
+
+    <!-- 【區塊二】當日完整日期與星期標題 -->
     <div class="day-header">
       <div class="day-title" id="dayTitle"></div>
     </div>
 
+    <!-- 【區塊三】🫧 Bubble / 💭 SNS / 🎞️ Media 分類分頁列 -->
     <div class="emoji-tabs" id="emojiTabs"></div>
+
+    <!-- 【區塊四】主要內容渲染容器 -->
     <main id="dayContent"></main>
   </div>
 
+  <!-- 【區塊五】底部固定導覽列 -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <a class="nav-action-btn disabled" id="prevDayBtn" href="#">Previous</a>
@@ -493,20 +599,78 @@
     </div>
   </nav>
 
+  <!-- 【區塊六】全螢幕圖片放大燈箱 -->
   <div class="img-zoom-modal" id="imgZoomModal" onclick="this.classList.remove('open')">
     <img id="imgZoomTarget" src="" alt="" onclick="event.stopPropagation()" />
   </div>
 
   <script>
+    /* =========================================
+       A. 網址參數解析、全站狀態與使用者設定讀取
+       ========================================= */
     const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const OTD_YEARS = ['22', '23', '24', '25', '26'];
     const params = new URLSearchParams(window.location.search);
-    const targetDate = normDate(params.get('date') || '260101');
+
+    let currentDate = normDate(params.get('date') || '260101');
+    const isOtdMode = params.get('mode') === 'otd';
     const userNick = localStorage.getItem('bh_nickname') || 'iE';
     const userLang = localStorage.getItem('bh_lang') || 'original';
 
     let archiveData = { bubble: [], sns: [], media: [] };
+    let allActiveDates = new Set();
+    let activeTab = null;
 
-    // 依 GitHub profile/ 實際檔案對應日期與檔名
+    /* =========================================
+       B. 子倉庫（GitHub Pages）網址對照表與路徑解析
+       說明：
+       - sticker/、voices/、videos/、profile/ 維持主倉庫相對路徑
+       - bubble 與 sns 圖片依 6 碼日期前兩碼（22~26）拼接對應子倉庫網址
+       ========================================= */
+    const MEDIA_BASE_MAP = {
+      bubble: {
+        '23': 'https://<你的帳號>.github.io/hyuk-bubble-2023/',
+        '24': 'https://<你的帳號>.github.io/hyuk-bubble-2024/',
+        '25': 'https://<你的帳號>.github.io/hyuk-bubble-2025/',
+        '26': 'https://<你的帳號>.github.io/hyuk-bubble-2026/'
+      },
+      sns: {
+        '22': 'https://<你的帳號>.github.io/hyuk-sns-2022/',
+        '23': 'https://<你的帳號>.github.io/hyuk-sns-2023/',
+        '24': 'https://<你的帳號>.github.io/hyuk-sns-2024/',
+        '25': 'https://<你的帳號>.github.io/hyuk-sns-2025/',
+        '26': 'https://<你的帳號>.github.io/hyuk-sns-2026/'
+      }
+    };
+
+    function resolveMediaUrl(sourceType, dateStr, relPath) {
+      const raw = String(relPath || '').trim();
+      if (!raw) return '';
+      if (/^https?:\/\//i.test(raw)) return raw;
+
+      const cleanPath = raw.replace(/^\/+/, '');
+      const lower = cleanPath.toLowerCase();
+
+      // 貼圖、語音、影片、頭像留在主倉庫
+      if (
+        lower.startsWith('sticker/') ||
+        lower.startsWith('voices/') ||
+        lower.startsWith('videos/') ||
+        lower.startsWith('profile/')
+      ) {
+        return cleanPath;
+      }
+
+      // 圖片依來源（bubble / sns）與年份前兩碼接上子倉庫 GitHub Pages 網址
+      const yy = normDate(dateStr).slice(0, 2);
+      const base = (MEDIA_BASE_MAP[sourceType] && MEDIA_BASE_MAP[sourceType][yy]) || '';
+      if (!base) return cleanPath;
+      return `${base.replace(/\/+$/, '')}/${cleanPath}`;
+    }
+
+    /* =========================================
+       C. 泡泡大頭貼歷史對照表
+       ========================================= */
     const PROFILE_ENTRIES = [
       { date: '230317', file: 'profile/profile_230317_fake.jpg' },
       { date: '230401', file: 'profile/profile_230401.jpg' },
@@ -528,8 +692,9 @@
       { date: '260403', file: 'profile/profile_260403.jpg' }
     ];
 
-    let activeTab = null;
-
+    /* =========================================
+       D. OpenCC 簡繁中文轉換與共用工具函式
+       ========================================= */
     const s2twConverter = (window.OpenCC && window.OpenCC.Converter)
       ? window.OpenCC.Converter({ from: 'cn', to: 'twp' })
       : null;
@@ -645,6 +810,9 @@
       modal.classList.add('open');
     };
 
+    /* =========================================
+       E. 🫧 Bubble（泡泡訊息、貼圖與媒體）渲染函式
+       ========================================= */
     function renderArtistHeader() {
       return `
         <div class="artist-header-row">
@@ -655,14 +823,16 @@
     }
 
     function renderBubbleTab(items) {
-      const avatarSrc = getAvatarForDate(targetDate);
+      const avatarSrc = getAvatarForDate(currentDate);
 
       return items.map((row, idx) => {
+        const itemDate = normDate(row.date || currentDate);
         const koRaw = replaceNick(row.text_ko || '').trim();
         const zhRaw = replaceNick(row.text_zh || '').trim();
         const isLiveHeader = koRaw.includes('bubble LIVE');
         const isLiveDuration = /^📞?\s*\d{2}:\d{2}:\d{2}$/.test(koRaw);
 
+        // 1. 泡泡直播開始通知
         if (isLiveHeader) {
           const ytUrl = extractFirstUrl(zhRaw);
           const embedUrl = toYoutubeEmbedUrl(ytUrl);
@@ -687,6 +857,7 @@
           `;
         }
 
+        // 2. 泡泡直播時長紀錄
         if (isLiveDuration) {
           const biliUrl = extractFirstUrl(zhRaw);
           return `
@@ -706,14 +877,35 @@
           `;
         }
 
+        // 3. 貼圖訊息（無放大／無下載；僅在非 original 且有 text_zh 時顯示翻譯欄）
         if (row.type === 'sticker') {
+          let stickerRel = String(row.asset || koRaw || '').trim();
+          if (stickerRel && !stickerRel.includes('/') && !stickerRel.toLowerCase().endsWith('.webp')) {
+            stickerRel = `${stickerRel}.webp`;
+          }
+          if (stickerRel && !stickerRel.includes('/')) {
+            stickerRel = `sticker/${stickerRel}`;
+          }
+          const stickerUrl = resolveMediaUrl('bubble', itemDate, stickerRel);
+          const showTrans = (userLang !== 'original') && Boolean(zhRaw) && !isMediaFilenameText(zhRaw);
+          const transText = convertChinese(zhRaw, userLang);
+
           return `
             <div class="bubble-row">
               <img class="bubble-avatar" src="${escapeAttr(avatarSrc)}" onerror="handleAvatarError(this)" alt="" />
               <div class="bubble-main">
                 ${renderArtistHeader()}
                 <div class="bubble-line">
-                  <div class="sticker-placeholder">✨ Sticker</div>
+                  <div class="standalone-media-wrap">
+                    ${stickerUrl
+                      ? `<img class="sticker-img" src="${escapeAttr(stickerUrl)}" loading="lazy" alt="Sticker" />`
+                      : `<div class="sticker-placeholder">✨ Sticker</div>`}
+                    ${showTrans ? `
+                      <div class="media-trans-card">
+                        <div class="text-zh">${escapeHtml(transText)}</div>
+                      </div>
+                    ` : ''}
+                  </div>
                   <span class="bubble-time">${escapeHtml(row.time || '')}</span>
                 </div>
               </div>
@@ -721,16 +913,18 @@
           `;
         }
 
-        const mediaPath = row.asset || (isMediaFilenameText(koRaw) ? koRaw : '');
-        if (mediaPath) {
-          const lower = String(mediaPath).toLowerCase();
+        // 4. 圖片 / 影片 / 語音訊息
+        const rawMediaPath = row.asset || (isMediaFilenameText(koRaw) ? koRaw : '');
+        if (rawMediaPath) {
+          const resolvedUrl = resolveMediaUrl('bubble', itemDate, rawMediaPath);
+          const lower = String(rawMediaPath).toLowerCase();
           let mediaTag = '';
           if (lower.endsWith('.mp4')) {
-            mediaTag = `<video class="standalone-media-video" src="${escapeAttr(mediaPath)}" controls></video>`;
-          } else if (lower.startsWith('voices/') || lower.includes('_voice_') || /\.(mp3|wav|m4a|ogg)$/.test(lower)) {
-            mediaTag = `<audio class="standalone-audio" src="${escapeAttr(mediaPath)}" controls></audio>`;
+            mediaTag = `<video class="standalone-media-video" src="${escapeAttr(resolvedUrl)}" controls></video>`;
+          } else if (lower.startsWith('voices/') || lower.startsWith('voice/') || lower.includes('_voice_') || /\.(mp3|wav|m4a|ogg)$/.test(lower)) {
+            mediaTag = `<audio class="standalone-audio" src="${escapeAttr(resolvedUrl)}" controls></audio>`;
           } else {
-            mediaTag = `<img class="standalone-media-img" src="${escapeAttr(mediaPath)}" loading="lazy" alt="" onclick="zoomImage('${escapeAttr(mediaPath)}')" />`;
+            mediaTag = `<img class="standalone-media-img" src="${escapeAttr(resolvedUrl)}" loading="lazy" alt="" onclick="zoomImage('${escapeAttr(resolvedUrl)}')" />`;
           }
 
           const showTrans = (userLang !== 'original') && Boolean(zhRaw) && !isMediaFilenameText(zhRaw);
@@ -757,6 +951,7 @@
           `;
         }
 
+        // 5. 一般文字氣泡訊息
         const showTrans = (userLang !== 'original') && Boolean(zhRaw);
         const transText = convertChinese(zhRaw, userLang);
 
@@ -778,6 +973,9 @@
       }).join('');
     }
 
+    /* =========================================
+       F. 💭 SNS（社群貼文、輪播與回覆串）渲染函式
+       ========================================= */
     function getPlatformStyle(platform) {
       const p = String(platform || '').toLowerCase();
       if (p.includes('instagram')) {
@@ -844,13 +1042,14 @@
       return parents;
     }
 
-    function renderCarousel(mediaPaths, cid) {
+    function renderCarousel(mediaPaths, cid, itemDate) {
       if (!mediaPaths || !mediaPaths.length) return '';
       const slides = mediaPaths.map(p => {
+        const resolvedUrl = resolveMediaUrl('sns', itemDate, p);
         if (String(p).toLowerCase().endsWith('.mp4')) {
-          return `<div class="carousel-slide"><video src="${escapeAttr(p)}" controls></video></div>`;
+          return `<div class="carousel-slide"><video src="${escapeAttr(resolvedUrl)}" controls></video></div>`;
         }
-        return `<div class="carousel-slide"><img src="${escapeAttr(p)}" loading="lazy" alt="" onclick="zoomImage('${escapeAttr(p)}')" /></div>`;
+        return `<div class="carousel-slide"><img src="${escapeAttr(resolvedUrl)}" loading="lazy" alt="" onclick="zoomImage('${escapeAttr(resolvedUrl)}')" /></div>`;
       }).join('');
 
       const multi = mediaPaths.length > 1;
@@ -894,6 +1093,7 @@
 
       return groups.map((grp, gIdx) => {
         const post = grp.main;
+        const postDate = normDate(post.date || currentDate);
         const style = getPlatformStyle(post.platform);
         const ko = replaceNick(post.text_ko || '').trim();
         const zhRaw = replaceNick(post.text_zh || '').trim();
@@ -915,6 +1115,7 @@
             </button>
             <div class="reply-list" id="${replyListId}">
               ${grp.replies.map((r, rIdx) => {
+                const rDate = normDate(r.date || postDate);
                 const rKo = replaceNick(r.text_ko || '').trim();
                 const rZhRaw = replaceNick(r.text_zh || '').trim();
                 const rShowTrans = (userLang !== 'original') && Boolean(rZhRaw);
@@ -927,7 +1128,7 @@
                     </div>
                     ${rKo ? `<div class="text-ko">${escapeHtml(rKo)}</div>` : ''}
                     ${rShowTrans ? `<hr class="sns-divider" /><div class="text-zh">${escapeHtml(rZh)}</div>` : ''}
-                    ${renderCarousel(rPaths, `${carouselId}-r${rIdx}`)}
+                    ${renderCarousel(rPaths, `${carouselId}-r${rIdx}`, rDate)}
                   </div>
                 `;
               }).join('')}
@@ -960,7 +1161,7 @@
                   <button class="more-btn" id="btn-${zhId}" style="display:none;" onclick="toggleCollapse('${zhId}', 'btn-${zhId}')">[ more... ]</button>
                 </div>
               ` : ''}
-              ${renderCarousel(paths, carouselId)}
+              ${renderCarousel(paths, carouselId, postDate)}
               ${repliesHtml}
               ${dogBtnsHtml ? `<div class="sns-footer">${dogBtnsHtml}</div>` : ''}
             </article>
@@ -969,6 +1170,9 @@
       }).join('');
     }
 
+    /* =========================================
+       G. 🎞️ Media（官方與外部影音列表）渲染函式
+       ========================================= */
     function renderMediaTab(items) {
       const sorted = [...items].sort((a, b) =>
         String(a.type || '').localeCompare(String(b.type || ''), 'en', { sensitivity: 'base' })
@@ -1029,6 +1233,9 @@
       }).join('');
     }
 
+    /* =========================================
+       H. 長文折疊、底部導覽、那年今日與主渲染引擎
+       ========================================= */
     function checkFiveLineOverflow() {
       document.querySelectorAll('.collapsible-text').forEach(el => {
         const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 22;
@@ -1048,21 +1255,27 @@
       btn.textContent = expanded ? '[ less ]' : '[ more... ]';
     };
 
-    function setupNavigation(allDates) {
-      const yy = /^\d{6}$/.test(targetDate) ? '20' + targetDate.slice(0, 2) : '2026';
+    function setupBottomNavigation() {
+      const yy = /^\d{6}$/.test(currentDate) ? '20' + currentDate.slice(0, 2) : '2026';
       document.getElementById('calReturnBtn').href = `calendar.html?year=${yy}`;
 
-      const sorted = Array.from(allDates).sort();
-      const idx = sorted.indexOf(targetDate);
+      const sorted = Array.from(allActiveDates).sort();
+      const idx = sorted.indexOf(currentDate);
       const prevBtn = document.getElementById('prevDayBtn');
       const nextBtn = document.getElementById('nextDayBtn');
 
+      prevBtn.classList.add('disabled');
+      prevBtn.href = '#';
+      nextBtn.classList.add('disabled');
+      nextBtn.href = '#';
+
+      const modeQuery = isOtdMode ? '&mode=otd' : '';
       if (idx > 0) {
-        prevBtn.href = `day.html?date=${sorted[idx - 1]}`;
+        prevBtn.href = `day.html?date=${sorted[idx - 1]}${modeQuery}`;
         prevBtn.classList.remove('disabled');
       }
       if (idx >= 0 && idx < sorted.length - 1) {
-        nextBtn.href = `day.html?date=${sorted[idx + 1]}`;
+        nextBtn.href = `day.html?date=${sorted[idx + 1]}${modeQuery}`;
         nextBtn.classList.remove('disabled');
       }
     }
@@ -1074,8 +1287,119 @@
       return String(s || '').replace(/"/g, '&quot;');
     }
 
-    // 立刻清空殘留畫面並更新當日標題與星期，避免上一頁殘影
-    document.getElementById('dayTitle').textContent = formatDisplayDate(targetDate);
+    function shiftMmdd(mmdd, deltaDays) {
+      const m = Number(mmdd.slice(0, 2));
+      const d = Number(mmdd.slice(2, 4));
+      const dt = new Date(2024, m - 1, d + deltaDays);
+      const newM = String(dt.getMonth() + 1).padStart(2, '0');
+      const newD = String(dt.getDate()).padStart(2, '0');
+      return newM + newD;
+    }
+
+    function renderOtdNavPanel() {
+      const panel = document.getElementById('otdNavPanel');
+      if (!isOtdMode) {
+        panel.style.display = 'none';
+        return;
+      }
+      panel.style.display = 'block';
+
+      const activeYy = currentDate.slice(0, 2);
+      const mm = currentDate.slice(2, 4);
+      const dd = currentDate.slice(4, 6);
+      const mmdd = mm + dd;
+
+      document.getElementById('otdMmddLabel').textContent = `${mm} · ${dd}`;
+
+      const tabsContainer = document.getElementById('otdYearTabs');
+      tabsContainer.innerHTML = OTD_YEARS.map(yy => {
+        const yymmdd = yy + mmdd;
+        const hasData = allActiveDates.has(yymmdd);
+        const isCurrent = yy === activeYy;
+        const cls = [
+          'otd-year-pill',
+          isCurrent ? 'active' : '',
+          !hasData ? 'disabled' : ''
+        ].filter(Boolean).join(' ');
+        return `<button class="${cls}" data-yymmdd="${yymmdd}" ${!hasData ? 'disabled' : ''}>20${yy}</button>`;
+      }).join('');
+
+      tabsContainer.querySelectorAll('.otd-year-pill:not(.disabled)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchDayInPlace(btn.dataset.yymmdd);
+        });
+      });
+    }
+
+    function switchDayInPlace(newYymmdd) {
+      currentDate = newYymmdd;
+      const newUrl = `day.html?date=${currentDate}${isOtdMode ? '&mode=otd' : ''}`;
+      window.history.replaceState(null, '', newUrl);
+      renderDayPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('otdPrevDate').addEventListener('click', () => {
+      const prevMmdd = shiftMmdd(currentDate.slice(2, 6), -1);
+      const validYears = OTD_YEARS.filter(yy => allActiveDates.has(yy + prevMmdd));
+      const targetYy = validYears.length ? validYears[validYears.length - 1] : currentDate.slice(0, 2);
+      switchDayInPlace(targetYy + prevMmdd);
+    });
+
+    document.getElementById('otdNextDate').addEventListener('click', () => {
+      const nextMmdd = shiftMmdd(currentDate.slice(2, 6), 1);
+      const validYears = OTD_YEARS.filter(yy => allActiveDates.has(yy + nextMmdd));
+      const targetYy = validYears.length ? validYears[validYears.length - 1] : currentDate.slice(0, 2);
+      switchDayInPlace(targetYy + nextMmdd);
+    });
+
+    function renderDayPage() {
+      document.getElementById('dayTitle').textContent = formatDisplayDate(currentDate);
+      renderOtdNavPanel();
+      setupBottomNavigation();
+
+      const dayBubble = (archiveData.bubble || []).filter(x => normDate(x.date) === currentDate);
+      const daySns = (archiveData.sns || []).filter(x => normDate(x.date) === currentDate);
+      const dayMedia = (archiveData.media || []).filter(x => normDate(x.date) === currentDate);
+
+      const availableTabs = [
+        { key: 'bubble', emoji: '🫧', list: dayBubble, render: renderBubbleTab },
+        { key: 'sns', emoji: '💭', list: daySns, render: renderSnsTab },
+        { key: 'media', emoji: '🎞️', list: dayMedia, render: renderMediaTab }
+      ].filter(t => t.list.length > 0);
+
+      const tabsEl = document.getElementById('emojiTabs');
+      const contentEl = document.getElementById('dayContent');
+
+      if (!availableTabs.length) {
+        tabsEl.innerHTML = '';
+        contentEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:40px 0;">No records on this day</div>';
+        return;
+      }
+
+      const keepPrevTab = availableTabs.find(t => t.key === activeTab);
+      activeTab = keepPrevTab ? keepPrevTab.key : availableTabs[0].key;
+
+      tabsEl.innerHTML = availableTabs.map(t =>
+        `<button class="emoji-tab ${t.key === activeTab ? 'active' : ''}" data-key="${t.key}">${t.emoji}</button>`
+      ).join('');
+
+      function showTab(key) {
+        activeTab = key;
+        document.querySelectorAll('.emoji-tab').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+        const found = availableTabs.find(t => t.key === key);
+        contentEl.innerHTML = found ? found.render(found.list) : '';
+        checkFiveLineOverflow();
+      }
+
+      tabsEl.querySelectorAll('.emoji-tab').forEach(btn => {
+        btn.addEventListener('click', () => showTab(btn.dataset.key));
+      });
+
+      showTab(activeTab);
+    }
+
+    document.getElementById('dayTitle').textContent = formatDisplayDate(currentDate);
     document.getElementById('emojiTabs').innerHTML = '';
     document.getElementById('dayContent').innerHTML = '';
 
@@ -1084,52 +1408,15 @@
       .then(data => {
         archiveData = data;
 
-        const allDates = new Set();
+        allActiveDates.clear();
         ['bubble', 'sns', 'media'].forEach(cat => {
           (data[cat] || []).forEach(it => {
             const nd = normDate(it.date);
-            if (nd) allDates.add(nd);
+            if (nd) allActiveDates.add(nd);
           });
         });
-        setupNavigation(allDates);
 
-        const dayBubble = (data.bubble || []).filter(x => normDate(x.date) === targetDate);
-        const daySns = (data.sns || []).filter(x => normDate(x.date) === targetDate);
-        const dayMedia = (data.media || []).filter(x => normDate(x.date) === targetDate);
-
-        const availableTabs = [
-          { key: 'bubble', emoji: '🫧', list: dayBubble, render: renderBubbleTab },
-          { key: 'sns', emoji: '💭', list: daySns, render: renderSnsTab },
-          { key: 'media', emoji: '🎞️', list: dayMedia, render: renderMediaTab }
-        ].filter(t => t.list.length > 0);
-
-        const tabsEl = document.getElementById('emojiTabs');
-        const contentEl = document.getElementById('dayContent');
-
-        if (!availableTabs.length) {
-          tabsEl.innerHTML = '';
-          contentEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:40px 0;">No records on this day</div>';
-          return;
-        }
-
-        activeTab = availableTabs[0].key;
-        tabsEl.innerHTML = availableTabs.map((t, i) =>
-          `<button class="emoji-tab ${i === 0 ? 'active' : ''}" data-key="${t.key}">${t.emoji}</button>`
-        ).join('');
-
-        function showTab(key) {
-          activeTab = key;
-          document.querySelectorAll('.emoji-tab').forEach(b => b.classList.toggle('active', b.dataset.key === key));
-          const found = availableTabs.find(t => t.key === key);
-          contentEl.innerHTML = found ? found.render(found.list) : '';
-          checkFiveLineOverflow();
-        }
-
-        tabsEl.querySelectorAll('.emoji-tab').forEach(btn => {
-          btn.addEventListener('click', () => showTab(btn.dataset.key));
-        });
-
-        showTab(activeTab);
+        renderDayPage();
       });
   </script>
 </body>

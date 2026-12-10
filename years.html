@@ -5,50 +5,60 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>혀기🐶 Archive - Years & On This Day</title>
   <style>
+    /* =========================================
+       1. 全站色彩變數與基礎版面設定
+       ========================================= */
     :root {
-      --bg: #fffaf5;
-      --card: #ffffff;
-      --orange: #ff7b29;
-      --orange-hover: #e86617;
-      --orange-soft: #fff0e5;
-      --text: #2b2623;
-      --muted: #8c7f77;
-      --border: #f0e2d8;
+      --bg: #fffaf5;           /* 整體背景米白色 */
+      --card: #ffffff;         /* 卡片純白背景 */
+      --orange: #ff7b29;       /* 主視覺橘色 */
+      --orange-deep: #e86617;  /* 滑鼠懸停深橘色 */
+      --orange-soft: #fff0e5;  /* 淺橘色底（標籤與高亮用） */
+      --text: #2b2623;         /* 主要深棕文字色 */
+      --muted: #8c7f77;        /* 次要灰棕文字色 */
+      --border: #f0e2d8;       /* 卡片與按鈕邊框色 */
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Apple SD Gothic Neo", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Noto Sans SC", "Apple SD Gothic Neo", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 28px 16px 60px;
+      padding: 24px 16px 64px;
     }
+    /* 頁面內容最大寬度限制與置中 */
     .container {
       max-width: 560px;
       margin: 0 auto;
     }
+
+    /* =========================================
+       2. 頂部導覽列（返回首頁與使用者暱稱顯示）
+       ========================================= */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .home-link {
       text-decoration: none;
       color: var(--muted);
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
     }
     .home-link:hover { color: var(--orange); }
 
-    /* On This Day 區塊 */
+    /* =========================================
+       3. 【卡片一】On This Day（那年今日）＋ 🎲 隨機考古
+       ========================================= */
     .otd-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 22px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
       box-shadow: 0 8px 24px rgba(255, 123, 41, 0.06);
     }
     .otd-header {
@@ -57,13 +67,42 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+    .otd-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .otd-title {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: var(--orange);
     }
+    /* 🎲 隨機考古小按鈕（嵌入標題旁，不佔額外高度） */
+    .random-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #ffd1b3;
+      background: var(--orange-soft);
+      color: var(--orange-deep);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .random-btn:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+    .random-btn:active { transform: scale(0.95); }
+
+    /* 月份與日期下拉選單群組 */
     .otd-selects {
       display: flex;
       align-items: center;
@@ -84,6 +123,7 @@
       color: var(--muted);
       font-size: 0.95rem;
     }
+    /* 查詢結果膠囊按鈕區 */
     .otd-results {
       display: flex;
       flex-wrap: wrap;
@@ -92,7 +132,7 @@
     .otd-chip {
       text-decoration: none;
       background: var(--orange-soft);
-      color: var(--orange);
+      color: var(--orange-deep);
       border: 1px solid #ffd1b3;
       padding: 7px 14px;
       border-radius: 999px;
@@ -102,55 +142,74 @@
     }
     .otd-chip:hover {
       background: var(--orange);
-      color: #fff;
+      color: #ffffff;
     }
     .otd-empty {
       font-size: 0.88rem;
       color: var(--muted);
     }
 
-    /* 歡迎對話框（未選年份前） */
-    .welcome-bubble-box {
+    /* =========================================
+       4. 【卡片二】100% 還原 day.html 泡泡訊息樣式（無外框）
+       ========================================= */
+    .bubble-row {
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 24px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+      gap: 10px;
+      margin-bottom: 22px;
+      padding: 0 2px;
     }
-    .welcome-bubble-box img {
-      width: 52px;
-      height: 52px;
+    /* 圓形頭像 */
+    .bubble-avatar {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       object-fit: cover;
       flex-shrink: 0;
-      border: 2px solid #ffd1b3;
-      background: #ffe8d6;
+      border: 1.5px solid #ffd4b3;
+      background: var(--orange-soft);
     }
-    .bubble-content { flex: 1; }
-    .artist-tag {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
+    .bubble-main {
+      flex: 1;
+      min-width: 0;
+    }
+    /* ARTIST 橘底白字徽章 + 혀기🐶 */
+    .artist-header-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 6px;
     }
-    .speech-bubble {
-      background: var(--orange-soft);
+    .artist-badge-pill {
+      background: #ff7b54;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .artist-name-label {
+      font-size: 0.86rem;
+      font-weight: 800;
       color: var(--text);
-      padding: 12px 16px;
+    }
+    /* 白底圓角氣泡框（完全對齊 day.html 泡泡樣式） */
+    .bubble-box {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 4px 18px 18px 18px;
-      font-size: 0.95rem;
-      line-height: 1.65;
+      padding: 12px 15px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+      font-size: 0.94rem;
+      line-height: 1.62;
     }
     .welcome-ko {
       color: var(--text);
     }
     .welcome-divider {
       border: none;
-      border-top: 1px dashed #ffd1b3;
+      border-top: 1px dashed #e5d4c6;
       margin: 8px 0;
     }
     .welcome-zh {
@@ -158,49 +217,201 @@
       font-weight: 500;
     }
 
-    /* 2022 ~ 2026 五個年份按鈕 */
-    .years-grid {
+    /* =========================================
+       5. 【卡片三】統一風格導覽面板（對齊 calendar.html 的 .nav-panel）
+          第一排：2022 ~ 2026 五顆等寬年份按鈕
+          第二排：🫡 入伍專區按鈕 ＋ 全站搜尋框
+       ========================================= */
+    .nav-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(255, 123, 41, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    /* 第一排：五顆年份按鈕等寬一排顯示，手機版不換行也不擁擠 */
+    .year-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
+      gap: 6px;
     }
-    @media (max-width: 480px) {
-      .years-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .year-btn {
+    .year-pill {
       display: flex;
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      background: var(--card);
-      border: 2px solid var(--border);
+      padding: 9px 4px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fffdfb;
       color: var(--text);
-      font-size: 1.05rem;
       font-weight: 800;
-      padding: 16px 8px;
-      border-radius: 16px;
-      transition: all 0.18s;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      font-size: 0.88rem;
+      transition: all 0.15s;
     }
-    .year-btn:hover {
+    .year-pill:hover {
       background: var(--orange);
       border-color: var(--orange);
       color: #ffffff;
-      transform: translateY(-2px);
+      transform: translateY(-1px);
+    }
+
+    /* 第二排：🫡 入伍專區按鈕 ＋ 圓角搜尋列 */
+    .nav-second-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+    /* 🫡 入伍後 IG 頻道專區按鈕 */
+    .military-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      width: 44px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1.5px solid #ffd1b3;
+      background: var(--orange-soft);
+      font-size: 1.15rem;
+      transition: all 0.15s;
+    }
+    .military-btn:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      transform: translateY(-1px);
+    }
+    /* 全站關鍵字搜尋表單 */
+    .search-form {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fffdfb;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--orange);
+    }
+    .search-submit-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .search-submit-btn:hover {
+      background: var(--orange-deep);
+    }
+
+    /* =========================================
+       6. 【卡片四】回歸期預熱時間軸索引（Comeback Eras）
+       ========================================= */
+    .comeback-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+    }
+    .comeback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .comeback-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .comeback-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .comeback-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .comeback-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fffdfb;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .comeback-item:hover {
+      background: var(--orange-soft);
+      border-color: #ffd1b3;
+      transform: translateX(2px);
+    }
+    .cb-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .cb-era-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cb-period {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .cb-arrow {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--orange);
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- 【區塊一】頂部導覽列：返回首頁與目前使用者設定 -->
     <div class="top-bar">
       <a class="home-link" href="index.html">← Index</a>
-      <span id="userGreeting" style="font-size:0.85rem; color:var(--muted);"></span>
+      <span id="userGreeting" style="font-size:0.85rem; color:var(--muted); font-weight:600;"></span>
     </div>
 
-    <!-- 🐶 On This Day -->
+    <!-- 【區塊二】🐶 On This Day（那年今日查詢）＋ 🎲 隨機考古按鈕 -->
     <section class="otd-card">
       <div class="otd-header">
-        <div class="otd-title">🐶 On This Day</div>
+        <div class="otd-title-group">
+          <div class="otd-title">🐶 On This Day</div>
+          <button class="random-btn" id="randomDayBtn" type="button" title="隨機跳轉至有紀錄的一天">🎲</button>
+        </div>
         <div class="otd-selects">
           <select id="otdMonth" aria-label="Month"></select>
           <span class="date-sep">/</span>
@@ -212,30 +423,81 @@
       </div>
     </section>
 
-    <!-- 具本奕歡迎對話框 -->
-    <section class="welcome-bubble-box">
-      <!-- 可將下方 src 替換為你指定的對話框頭像檔名 -->
-      <img id="yearsAvatar" src="profile/profile_230317_fake.jpg" alt="혀기🐶" />
-      <div class="bubble-content">
-        <div class="artist-tag">artist 혀기🐶</div>
-        <div class="speech-bubble" id="welcomeText"></div>
+    <!-- 【區塊三】100% 還原 day.html 泡泡訊息樣式的歡迎對話框（無外框） -->
+    <section class="bubble-row">
+      <img class="bubble-avatar" id="yearsAvatar" src="profile/profile_260403.jpg" alt="혀기🐶" />
+      <div class="bubble-main">
+        <div class="artist-header-row">
+          <span class="artist-badge-pill">ARTIST</span>
+          <span class="artist-name-label">혀기🐶</span>
+        </div>
+        <div class="bubble-box" id="welcomeText"></div>
       </div>
     </section>
 
-    <!-- 2022 ~ 2026 年份選單 -->
-    <section class="years-grid">
-      <a class="year-btn" href="calendar.html?year=2022">2022</a>
-      <a class="year-btn" href="calendar.html?year=2023">2023</a>
-      <a class="year-btn" href="calendar.html?year=2024">2024</a>
-      <a class="year-btn" href="calendar.html?year=2025">2025</a>
-      <a class="year-btn" href="calendar.html?year=2026">2026</a>
+    <!-- 【區塊四】統一風格導覽面板（對齊 calendar.html）
+         第一排：2022 ~ 2026 五個年份按鈕
+         第二排：🫡 入伍專區入口 ＋ 全站關鍵字搜尋框 -->
+    <section class="nav-panel">
+      <div class="year-tabs">
+        <a class="year-pill" href="calendar.html?year=2022">2022</a>
+        <a class="year-pill" href="calendar.html?year=2023">2023</a>
+        <a class="year-pill" href="calendar.html?year=2024">2024</a>
+        <a class="year-pill" href="calendar.html?year=2025">2025</a>
+        <a class="year-pill" href="calendar.html?year=2026">2026</a>
+      </div>
+
+      <div class="nav-second-row">
+        <!-- 點擊跳轉至未來建立的入伍後 IG 頻道專區 -->
+        <a class="military-btn" href="military.html" title="入伍後 IG 頻道與紀錄專區">🫡</a>
+
+        <!-- 輸入韓文、繁中、簡中或 Emoji 後，跳轉至 search.html 搜尋結果頁 -->
+        <form class="search-form" id="searchForm">
+          <input
+            type="text"
+            class="search-input"
+            id="searchInput"
+            placeholder="Search (韓文 / 中文 / Emoji)..."
+            aria-label="Search archive"
+          />
+          <button type="submit" class="search-submit-btn" title="搜尋">🔍</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 【區塊五】回歸預熱時間軸索引（點擊直接空降預熱第一天的 day.html） -->
+    <section class="comeback-card">
+      <div class="comeback-header">
+        <div class="comeback-title">💿 Comeback / Eras</div>
+        <div class="comeback-sub">點擊空降預熱首日</div>
+      </div>
+      <div class="comeback-list" id="comebackList"></div>
     </section>
   </div>
 
   <script>
+    /* =========================================
+       【自訂設定區】團體歷次回歸預熱時間表
+       說明：
+       - title：專輯或單曲名稱
+       - period：顯示在畫面的預熱起訖區間文字
+       - startDate：預熱開始第一天（6碼 yymmdd），點擊會直接跳轉到該天的 day.html
+       你可以隨時依照這個格式增減回歸項目！
+       ========================================= */
+    const COMEBACK_LIST = [
+      { title: 'Debut / 1st Mini Album (範例可自行修改)', period: '2022.01.03 ~ 2022.02.15', startDate: '220103' },
+      { title: '2nd Mini Album (範例可自行修改)', period: '2022.07.10 ~ 2022.08.20', startDate: '220710' },
+      { title: '3rd Mini Album (範例可自行修改)', period: '2023.03.15 ~ 2023.04.25', startDate: '230315' },
+      { title: '4th Mini Album (範例可自行修改)', period: '2024.05.01 ~ 2024.06.10', startDate: '240501' }
+    ];
+
+    /* =========================================
+       A. 讀取首頁設定的使用者暱稱與翻譯語言
+       ========================================= */
     const nick = localStorage.getItem('bh_nickname') || 'iE';
     const lang = localStorage.getItem('bh_lang') || 'original';
 
+    // 頭像載入防呆：如果主要頭像找不到，自動切換成備用頭像
     const yearsAvatar = document.getElementById('yearsAvatar');
     yearsAvatar.addEventListener('error', () => {
       if (!yearsAvatar.dataset.fallback) {
@@ -244,6 +506,7 @@
       }
     });
 
+    // 右上角顯示「暱稱 · 語言模式」
     const langLabelMap = {
       'original': 'Original',
       'zh-TW': '繁體中文',
@@ -251,9 +514,12 @@
     };
     document.getElementById('userGreeting').textContent = `${nick} · ${langLabelMap[lang] || 'Original'}`;
 
+    /* =========================================
+       B. 根據語言設定渲染歡迎對話框內容
+       ========================================= */
     const welcomeKo = `반가워요!! ${nick} ! 🥰 어서와 환영해~ 오늘부터 혁이랑 한 페이지씩 차근차근 써내려가자구요~!! 하루종일 얘기해요!!!!`;
-    const welcomeZhTw = `很高興見到你!! ${nick} !🥰 歡迎光臨~ 從今天開始和小奕一起一頁一頁慢慢寫下去吧~!!一整天都來聊天吧!!!!`;
-    const welcomeZhCn = `很高兴见到你!! ${nick} !🥰 欢迎光临~ 从今天开始和小奕一起一页一页慢慢写下去吧~!!一整天都来聊天吧!!!!`;
+    const welcomeZhTw = `很高興見到你!! ${nick} !🥰 歡迎光臨~ 從今天開始和本奕一起一頁一頁慢慢寫下去吧~!!一整天都來聊天吧!!!!`;
+    const welcomeZhCn = `很高兴见到你!! ${nick} !🥰 欢迎光临~ 从今天开始和本奕一起一页一页慢慢写下去吧~!!一整天都来聊天吧!!!!`;
 
     const welcomeEl = document.getElementById('welcomeText');
     if (lang === 'zh-TW') {
@@ -264,6 +530,27 @@
       welcomeEl.innerHTML = `<div class="welcome-ko">${escapeHtml(welcomeKo)}</div>`;
     }
 
+    /* =========================================
+       C. 渲染回歸預熱時間軸列表（Comeback Eras）
+       ========================================= */
+    const comebackListEl = document.getElementById('comebackList');
+    if (COMEBACK_LIST.length === 0) {
+      comebackListEl.innerHTML = '<div class="otd-empty">尚未設定回歸時間表</div>';
+    } else {
+      comebackListEl.innerHTML = COMEBACK_LIST.map(cb => `
+        <a class="comeback-item" href="day.html?date=${encodeURIComponent(cb.startDate)}">
+          <div class="cb-info">
+            <div class="cb-era-name">${escapeHtml(cb.title)}</div>
+            <div class="cb-period">📅 ${escapeHtml(cb.period)}</div>
+          </div>
+          <span class="cb-arrow">→</span>
+        </a>
+      `).join('');
+    }
+
+    /* =========================================
+       D. 初始化 On This Day（月 / 日）下拉選單與查詢邏輯
+       ========================================= */
     const monthSel = document.getElementById('otdMonth');
     const daySel = document.getElementById('otdDay');
     const resultsEl = document.getElementById('otdResults');
@@ -287,12 +574,14 @@
     monthSel.value = String(now.getMonth() + 1).padStart(2, '0');
     daySel.value = String(now.getDate()).padStart(2, '0');
 
+    // 用來儲存資料庫中所有有紀錄的日期集合 (格式為 yymmdd)
     let allActiveDates = new Set();
 
     function updateOtd() {
       const mmdd = monthSel.value + daySel.value;
       const years = ['22', '23', '24', '25', '26'];
       const matches = [];
+      
       years.forEach(yy => {
         const yymmdd = yy + mmdd;
         if (allActiveDates.has(yymmdd)) {
@@ -304,24 +593,59 @@
         resultsEl.innerHTML = `<span class="otd-empty">${monthSel.value} / ${daySel.value} — No records</span>`;
         return;
       }
-      resultsEl.innerHTML = matches.map(m =>
-        `<a class="otd-chip" href="day.html?date=${m.yymmdd}">${m.fullYear}.${monthSel.value}.${daySel.value}</a>`
-      ).join('');
-    }
 
-    function escapeHtml(s) {
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      // 加上 &mode=otd 標記，進入 day.html 時自動啟動那年今日年份切換面板
+      resultsEl.innerHTML = matches.map(m =>
+        `<a class="otd-chip" href="day.html?date=${m.yymmdd}&mode=otd">${m.fullYear}.${monthSel.value}.${daySel.value}</a>`
+      ).join('');
     }
 
     monthSel.addEventListener('change', updateOtd);
     daySel.addEventListener('change', updateOtd);
 
+    /* =========================================
+       E. 🎲 隨機考古按鈕（從資料庫有紀錄的日期中隨機抽取一天跳轉）
+       ========================================= */
+    document.getElementById('randomDayBtn').addEventListener('click', () => {
+      const dateList = Array.from(allActiveDates).filter(d => /^\d{6}$/.test(d));
+      if (!dateList.length) {
+        alert('資料庫尚無可用日期紀錄');
+        return;
+      }
+      const randomDate = dateList[Math.floor(Math.random() * dateList.length)];
+      window.location.href = `day.html?date=${randomDate}`;
+    });
+
+    /* =========================================
+       F. 🔍 全站搜尋表單送出（帶著關鍵字跳轉至 search.html）
+       ========================================= */
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const kw = document.getElementById('searchInput').value.trim();
+      if (!kw) {
+        document.getElementById('searchInput').focus();
+        return;
+      }
+      window.location.href = `search.html?q=${encodeURIComponent(kw)}`;
+    });
+
+    // HTML 特殊字元跳脫防呆函式
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* =========================================
+       G. 讀取 data.json 並建立所有有效日期索引
+       ========================================= */
     fetch('data.json')
       .then(r => r.json())
       .then(data => {
         ['bubble', 'sns', 'media'].forEach(key => {
           (data[key] || []).forEach(item => {
-            if (item.date) allActiveDates.add(String(item.date));
+            if (item.date) {
+              const cleanDate = String(item.date).replace(/\D/g, '').trim();
+              if (cleanDate) allActiveDates.add(cleanDate);
+            }
           });
         });
         updateOtd();

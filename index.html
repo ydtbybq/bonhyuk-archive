@@ -5,15 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>혀기🐶 Archive (22.01.03 ~ 26.10.26)</title>
   <style>
+    /* =========================================
+       1. 全站色彩變數與版面置中設定
+       ========================================= */
     :root {
-      --bg: #fffaf5;
-      --card: #ffffff;
-      --orange: #ff7b29;
-      --orange-hover: #e86617;
-      --orange-soft: #fff0e5;
-      --text: #2b2623;
-      --muted: #8c7f77;
-      --border: #f0e2d8;
+      --bg: #fffaf5;          /* 整體暖米白背景色 */
+      --card: #ffffff;        /* 主卡片純白背景色 */
+      --orange: #ff7b29;      /* 主視覺亮橘色 */
+      --orange-hover: #e86617;/* 按鈕滑鼠懸停深橘色 */
+      --orange-soft: #fff0e5; /* 淺橘色底（說明框用） */
+      --text: #2b2623;        /* 主要深棕文字色 */
+      --muted: #8c7f77;       /* 次要灰棕文字色 */
+      --border: #f0e2d8;      /* 卡片與輸入框邊框色 */
     }
     * { box-sizing: border-box; }
     body {
@@ -27,6 +30,10 @@
       justify-content: center;
       padding: 24px 16px;
     }
+
+    /* =========================================
+       2. 首頁主卡片容器
+       ========================================= */
     .container {
       width: 100%;
       max-width: 460px;
@@ -37,6 +44,10 @@
       text-align: center;
       box-shadow: 0 12px 32px rgba(255, 123, 41, 0.08);
     }
+
+    /* =========================================
+       3. 偶像圓形漸層頭像框
+       ========================================= */
     .avatar-wrap {
       width: 116px;
       height: 116px;
@@ -54,6 +65,10 @@
       background: #ffe8d6;
       display: block;
     }
+
+    /* =========================================
+       4. 偶像名稱、IG 連結與備份時間區間
+       ========================================= */
     .artist-name {
       font-size: 1.55rem;
       font-weight: 800;
@@ -75,6 +90,10 @@
       letter-spacing: 1px;
       margin-bottom: 20px;
     }
+
+    /* =========================================
+       5. 網站簡介與公告說明框
+       ========================================= */
     .intro-box {
       background: var(--orange-soft);
       border: 1px dashed #ffd1b3;
@@ -88,6 +107,10 @@
       align-items: center;
       justify-content: center;
     }
+
+    /* =========================================
+       6. 泡泡暱稱輸入框與翻譯語言下拉選單
+       ========================================= */
     .form-row {
       display: flex;
       gap: 8px;
@@ -119,6 +142,10 @@
       cursor: pointer;
     }
     .form-row select:focus { border-color: var(--orange); }
+
+    /* =========================================
+       7. 進入網站主按鈕 (GO)
+       ========================================= */
     .go-btn {
       width: 100%;
       padding: 13px;
@@ -139,19 +166,24 @@
 </head>
 <body>
   <div class="container">
+    <!-- 【區塊一】首頁代表頭像 -->
     <div class="avatar-wrap">
       <!-- 可將下方 src 替換為你指定的首頁代表頭像檔名 -->
-      <img id="indexAvatar" src="profile/profile_260403.jpg" alt="혀기🐶" />
+      <img id="indexAvatar" src="profile/profile_260302_ig.jpg" alt="혀기🐶" />
     </div>
+
+    <!-- 【區塊二】偶像代表符號、Instagram 連結與收錄時間區間 -->
     <h1 class="artist-name">혀기🐶</h1>
     <a class="ig-link" href="https://www.instagram.com/bonhyeo_k/" target="_blank" rel="noopener">@bonhyeo_k</a>
     <div class="period">22.01.03 ~ 26.10.26</div>
 
+    <!-- 【區塊三】網站介紹說明框（未來可在此填入公告或使用說明） -->
     <div class="intro-box" id="siteIntro">
       <!-- 之後可在此填入網站說明 -->
-      <span>혀기🐶 Archive 施工中🚧</span>
+      <span>혀기🐶 Archive 施工中🚧<br>設定好專屬暱稱後，請盡情探索、回顧本奕閃亮的偶像時光吧 ✨<br>📌 使用說明<br>暱稱設定：僅套用於 Bubble 訊息中；若留白則自動顯示為 iE<br>語言與翻譯：目前僅提供繁體與簡體中文翻譯，敬請見諒 🙇‍♀️<br>選擇 Original 將以原文（韓文或日文等）顯示所有內容<br>🤍 特別感謝<br>Weibo：小狗营业不限时（Bilibili：叽咕米动物园）提供泡泡紀錄及翻譯協助</span>
     </div>
 
+    <!-- 【區塊四】個人化設定區：左側輸入泡泡暱稱 (@@)、右側選擇翻譯語言 -->
     <div class="form-row">
       <input type="text" id="nicknameInput" placeholder="Nickname (@@)" maxlength="20" />
       <select id="langSelect" aria-label="Language">
@@ -161,29 +193,39 @@
       </select>
     </div>
 
+    <!-- 【區塊五】確認設定並進入年份總覽頁 (years.html) -->
     <button class="go-btn" id="goBtn">GO</button>
   </div>
 
   <script>
+    /* =========================================
+       A. 取得畫面元素與設定頭像破圖備援機制
+       ========================================= */
     const nicknameInput = document.getElementById('nicknameInput');
     const langSelect = document.getElementById('langSelect');
     const avatarImg = document.getElementById('indexAvatar');
 
-    // 若指定圖片暫時無法載入，退回備用頭像避免破圖
+    // 若指定圖片暫時無法載入，自動退回備用頭像避免破圖
     avatarImg.addEventListener('error', () => {
       if (!avatarImg.dataset.fallback) {
         avatarImg.dataset.fallback = '1';
-        avatarImg.src = 'profile/profile_230317_fake.jpg';
+        avatarImg.src = 'profile/profile_230317.jpg';
       }
     });
 
+    /* =========================================
+       B. 自動載入使用者上次儲存的暱稱與語言設定
+       ========================================= */
     const savedNick = localStorage.getItem('bh_nickname');
     const savedLang = localStorage.getItem('bh_lang');
     if (savedNick) nicknameInput.value = savedNick;
     if (savedLang) langSelect.value = savedLang;
 
+    /* =========================================
+       C. 點擊 GO 按鈕：儲存設定至瀏覽器並跳轉至 years.html
+       ========================================= */
     document.getElementById('goBtn').addEventListener('click', () => {
-      const nick = nicknameInput.value.trim() || 'iE';
+      const nick = nicknameInput.value.trim() || 'iE'; // 若未填寫暱稱，預設使用粉絲名 iE
       const lang = langSelect.value;
       localStorage.setItem('bh_nickname', nick);
       localStorage.setItem('bh_lang', lang);

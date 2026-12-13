@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>혀기🐶 Archive - Calendar & Gallery</title>
+  <!-- 預先建立與子倉庫網域的連線，減少跨網域抓圖等待時間 -->
+  <link rel="preconnect" href="https://ydtbybq.github.io" crossorigin />
+  <link rel="dns-prefetch" href="https://ydtbybq.github.io" />
   <style>
     /* =========================================
        1. 全站色彩變數與基礎版面設定
@@ -194,11 +197,8 @@
       background: #ff7b29;
       margin-top: 3px;
     }
-    /* 月曆底部當月泡泡訊息數量統計列 */
     .month-bubble-stats {
       margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
       text-align: center;
       font-size: 0.88rem;
       font-weight: 800;
@@ -434,17 +434,17 @@
       </div>
       <div class="month-controls">
         <button class="month-btn" id="prevMonth">‹</button>
-        <div class="month-label" id="monthLabel">Loading...</div>
+        <div class="month-label" id="monthLabel"></div>
         <button class="month-btn" id="nextMonth">›</button>
       </div>
     </div>
 
-    <!-- 【區塊三】Calendar 月曆視圖（資料載入完成後渲染，避免閃現預設月份） -->
+    <!-- 【區塊三】Calendar 月曆視圖（立即畫出目標年月骨架，資料載入後點亮日期與統計） -->
     <section class="calendar-card" id="calendarView">
       <div class="weekdays">
         <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
       </div>
-      <div class="days-grid" id="daysGrid"><div class="empty-msg" style="grid-column:1/-1;">Loading...</div></div>
+      <div class="days-grid" id="daysGrid"></div>
       <div class="month-bubble-stats" id="monthBubbleStats" style="display:none;"></div>
     </section>
 
@@ -483,6 +483,7 @@
 
     const MAX_YEAR = 2026;
     const MAX_MONTH_IN_2026 = 10; // 入伍前主檔停留在 2026 年 10 月
+    const CACHE_KEY = 'bh_archive_data_v1';
 
     let currentYear = clampYear(Number(params.get('year')) || 2026);
     let currentMonth = clampMonthForYear(currentYear, Number(params.get('month')) || 1);
@@ -491,7 +492,7 @@
 
     let archiveData = { bubble: [], sns: [], media: [] };
     let dateActivityMap = {};
-    let bubbleMonthCountMap = {}; // 依 yymm（如 2303）統計當月泡泡訊息筆數
+    let bubbleMonthCountMap = {};
 
     const daysGrid = document.getElementById('daysGrid');
     const monthBubbleStats = document.getElementById('monthBubbleStats');
@@ -560,7 +561,6 @@
       return Math.min(MAX_YEAR, Math.max(2022, y));
     }
 
-    // 若在 2026 年，月份上限限制在 10 月；切到其他年份則保留原本月份（1~12）
     function clampMonthForYear(year, month) {
       const m = Math.min(12, Math.max(1, Number(month) || 1));
       if (year === MAX_YEAR && m > MAX_MONTH_IN_2026) {
@@ -574,7 +574,6 @@
       return `${yymmdd.slice(0, 2)}.${yymmdd.slice(2, 4)}.${yymmdd.slice(4, 6)}`;
     }
 
-    // 建立每日活動索引與每月泡泡訊息數量索引
     function buildActivityMap() {
       dateActivityMap = {};
       bubbleMonthCountMap = {};
@@ -588,7 +587,6 @@
         });
       });
 
-      // 統計 Bubble 各月（yymm）訊息條數（自 2023.03 / 2303 起算）
       (archiveData.bubble || []).forEach(item => {
         const d = normDate(item.date);
         if (!/^\d{6}$/.test(d)) return;
@@ -692,7 +690,6 @@
       monthLabel.textContent = `${currentYear} · ${currentMonth}月`;
       galleryMonthBadge.textContent = MONTH_NAMES_EN[currentMonth - 1];
 
-      // 2026 年 10 月為主檔終點，停用往後按鍵
       const isAtUpperBound = (currentYear === MAX_YEAR && currentMonth >= MAX_MONTH_IN_2026);
       nextMonthBtn.disabled = isAtUpperBound;
 
@@ -702,19 +699,23 @@
       galleryView.style.display = currentMode === 'gallery' ? 'block' : 'none';
     }
 
-    function renderMonthBubbleStats(yy, mm) {
+    function renderMonthBubbleStats(yy, mm, hasLoadedData) {
       const yymm = yy + mm;
       if (yymm < '2303') {
         monthBubbleStats.style.display = 'none';
         monthBubbleStats.textContent = '';
         return;
       }
-      const count = bubbleMonthCountMap[yymm] || 0;
       monthBubbleStats.style.display = 'block';
+      if (!hasLoadedData) {
+        monthBubbleStats.textContent = `📊20${yy}.${mm}：💬...`;
+        return;
+      }
+      const count = bubbleMonthCountMap[yymm] || 0;
       monthBubbleStats.textContent = `📊20${yy}.${mm}：💬${count}`;
     }
 
-    function renderCalendar() {
+    function renderCalendar(hasLoadedData = true) {
       const yy = String(currentYear).slice(-2);
       const mm = String(currentMonth).padStart(2, '0');
       const firstDay = new Date(currentYear, currentMonth - 1, 1).getDay();
@@ -748,7 +749,7 @@
         }
       }
       daysGrid.innerHTML = html;
-      renderMonthBubbleStats(yy, mm);
+      renderMonthBubbleStats(yy, mm, hasLoadedData);
     }
 
     function renderGallery() {
@@ -785,7 +786,8 @@
             </div>
           `;
         } else {
-          visualHtml = `<img src="${escapeAttr(item.path)}" loading="lazy" decoding="async" alt="" onclick="openLightboxByPayload('${payload}')" />`;
+          // 移除 loading="lazy"，讓目前篩選分頁的圖片立刻開始下載，並用 decoding="async" 非同步解碼
+          visualHtml = `<img src="${escapeAttr(item.path)}" decoding="async" alt="" onclick="openLightboxByPayload('${payload}')" />`;
         }
 
         return `
@@ -831,9 +833,9 @@
       document.getElementById('lightboxInner').innerHTML = '';
     };
 
-    function renderAll() {
+    function renderAll(hasLoadedData = true) {
       renderHeaderState();
-      if (currentMode === 'calendar') renderCalendar();
+      if (currentMode === 'calendar') renderCalendar(hasLoadedData);
       else renderGallery();
     }
 
@@ -851,7 +853,7 @@
       btn.addEventListener('click', () => {
         currentYear = clampYear(Number(btn.dataset.year));
         currentMonth = clampMonthForYear(currentYear, currentMonth);
-        renderAll();
+        renderAll(true);
       });
     });
 
@@ -862,7 +864,7 @@
         currentYear = Math.max(2022, currentYear - 1);
       }
       currentMonth = clampMonthForYear(currentYear, currentMonth);
-      renderAll();
+      renderAll(true);
     });
 
     nextMonthBtn.addEventListener('click', () => {
@@ -873,19 +875,19 @@
         currentYear = Math.min(MAX_YEAR, currentYear + 1);
       }
       currentMonth = clampMonthForYear(currentYear, currentMonth);
-      renderAll();
+      renderAll(true);
     });
 
     btnCalendarMode.addEventListener('click', () => {
       currentMode = 'calendar';
-      renderAll();
+      renderAll(true);
     });
 
     btnGalleryMode.addEventListener('click', () => {
       currentMode = 'gallery';
       currentGroup = 'solo';
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.group === 'solo'));
-      renderAll();
+      renderAll(true);
     });
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -898,18 +900,39 @@
     });
 
     /* =========================================
-       H. 載入 data.json（防快取）並啟動初始渲染
+       H. 優先使用 sessionStorage 快取並同步更新 data.json
        ========================================= */
-    fetch(`data.json?v=${Date.now()}`, { cache: 'no-store' })
+    function applyArchiveData(data) {
+      archiveData = data || { bubble: [], sns: [], media: [] };
+      buildActivityMap();
+      renderAll(true);
+    }
+
+    // 1. 先立刻用網址參數畫出當月月曆骨架（不等待抓檔，避免空白等待）
+    renderAll(false);
+
+    // 2. 若同分頁曾載入過 data.json，先秒讀快取渲染，再背景更新最新 data.json
+    let usedCache = false;
+    try {
+      const cachedRaw = sessionStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        applyArchiveData(JSON.parse(cachedRaw));
+        usedCache = true;
+      }
+    } catch (_) {}
+
+    fetch('data.json', { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
-        archiveData = data;
-        buildActivityMap();
-        renderAll();
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        } catch (_) {}
+        applyArchiveData(data);
       })
       .catch(() => {
-        buildActivityMap();
-        renderAll();
+        if (!usedCache) {
+          applyArchiveData({ bubble: [], sns: [], media: [] });
+        }
       });
   </script>
 </body>

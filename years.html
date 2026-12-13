@@ -13,9 +13,8 @@
       --card: #ffffff;         /* 卡片純白背景 */
       --orange: #ff944d;       /* 主視覺橘色 */
       --orange-deep: #e86617;  /* 深橘色 */
-      --era-tag: #c86428;      /* 活動期標籤橘棕色 */
       --orange-soft: #fff0e3;  /* 淺橘色底 */
-      --artist-coral: #ff7b54; /* ARTIST 徽章與 Go 按鈕珊瑚橘 */
+      --artist-coral: #ff7b54; /* ARTIST 徽章、KOREA/JAPAN 徽章與 Go 按鈕珊瑚橘 */
       --text: #2e2824;         /* 主要深棕文字色 */
       --muted: #96887f;        /* 次要灰棕文字色 */
       --border: #f2e3d5;       /* 邊框線條色 */
@@ -53,7 +52,6 @@
 
     /* =========================================
        3. 第一排：無框浮動 On This Day 快捷工具列
-          電腦版緊湊靠左；手機版維持單行不換行
        ========================================= */
     .otd-bar-wrap {
       margin-bottom: 16px;
@@ -123,7 +121,6 @@
       color: var(--muted);
       font-size: 0.86rem;
     }
-    /* Go 按鈕：參考 ARTIST 徽章配色，字體對齊 On This Day */
     .otd-go-btn {
       background: var(--artist-coral);
       color: #ffffff;
@@ -349,7 +346,7 @@
     }
 
     /* =========================================
-       6. 第四排：Activities（字體對齊 On This Day + 參考 day.html 回覆按鈕美化開關）
+       6. 第四排：Activities（專輯主題色膠囊 + 時間軸彩色圓點 + KOREA/JAPAN 徽章）
        ========================================= */
     .activities-section {
       padding: 2px 0;
@@ -367,7 +364,6 @@
       color: var(--orange-deep);
       white-space: nowrap;
     }
-    /* 參考 day.html 的 .reply-toggle-btn 風格美化展開開關 */
     .activities-toggle-btn {
       display: inline-flex;
       align-items: center;
@@ -417,7 +413,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       text-decoration: none;
       color: var(--text);
       padding: 14px 6px 14px 24px;
@@ -431,6 +427,7 @@
       background: rgba(255, 240, 227, 0.45);
     }
 
+    /* 左側一直線往下延伸的豎線 */
     .activity-link::before {
       content: "";
       position: absolute;
@@ -448,6 +445,7 @@
       height: 24px;
     }
 
+    /* 時間軸代表色小圓點（顏色由每張專輯主題色動態帶入） */
     .activity-dot {
       position: absolute;
       left: 4px;
@@ -456,9 +454,9 @@
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: var(--orange);
+      background: var(--dot-color, var(--orange));
       border: 2px solid var(--bg);
-      box-shadow: 0 0 0 2px rgba(255, 148, 77, 0.35);
+      box-shadow: 0 0 0 2px rgba(46, 40, 36, 0.1);
       z-index: 1;
     }
 
@@ -467,36 +465,68 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
-    .activity-stage {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--era-tag);
-      line-height: 1.3;
+    /* 第一行：專輯主題色膠囊 Badge */
+    .activity-stage-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
+    .era-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.4;
+      background: var(--badge-bg, #ff944d);
+      color: var(--badge-fg, #ffffff);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    /* 第二行：深色粗體主標題 */
     .activity-title {
       font-size: 0.98rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.35;
     }
+    /* 第三行：淺灰色小字日期 */
     .activity-period {
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--muted);
       line-height: 1.3;
     }
+
+    /* 右側區域：KOREA / JAPAN 徽章（比照 ARTIST 徽章）＋ 箭頭 */
+    .activity-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-right: 4px;
+    }
+    .region-badge {
+      background: var(--artist-coral);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      line-height: 1.3;
+    }
     .activity-arrow {
       font-size: 1rem;
       font-weight: 800;
       color: var(--orange-deep);
-      flex-shrink: 0;
-      padding-right: 4px;
     }
 
     /* =========================================
-       7. 手機版微調：確保第一排完整單行、第二排左右對稱
+       7. 手機版微調
        ========================================= */
     @media (max-width: 520px) {
       body {
@@ -594,7 +624,7 @@
 
     <!-- 【第三排】歡迎泡泡＋右下角發送時間 -->
     <section class="bubble-row">
-      <img class="bubble-avatar" id="yearsAvatar" src="profile/profile_years.jpg" alt="혀기🐶" />
+      <img class="bubble-avatar" id="yearsAvatar" src="profile/profile_230401.jpg" alt="혀기🐶" />
       <div class="bubble-main">
         <div class="artist-header-row">
           <span class="artist-badge-pill">ARTIST</span>
@@ -621,32 +651,144 @@
 
   <script>
     /* =========================================
-       【自訂設定區】活動 / 回歸期清單（可隨時新增修改）
+       【自訂設定區】歷次回歸期清單（依發行時間排序，含 Namuwiki 專輯代表色）
+       - stage：膠囊文字（Pre-debut / 1st Mini Album ...）
+       - region：右側國家標籤（'KOREA' / 'JAPAN'，Pre-debut 可留空 ''）
+       - title：專輯名稱
+       - period：顯示日期區間（目前先填正式回歸日，之後可自行改為預熱起訖日）
+       - startDate：點擊跳轉的 6 碼日期 (yymmdd)
+       - badgeBg / badgeFg / dotColor：專輯主題膠囊底色、文字色與時間軸圓點色
        ========================================= */
     const ACTIVITIES_LIST = [
       {
         stage: 'Pre-debut',
+        region: '',
         title: 'TEMPEST',
-        period: '📅 2022.01.03 ~ 2022.01.31',
-        startDate: '220103'
+        period: '📅 2022.01.03 ~',
+        startDate: '220103',
+        badgeBg: '#18202c',
+        badgeFg: '#f4f7fb',
+        dotColor: '#18202c'
       },
       {
         stage: '1st Mini Album',
+        region: 'KOREA',
         title: "It's ME, It's WE",
-        period: '📅 2022.02.01 ~ 2022.04.01',
-        startDate: '220201'
+        period: '📅 2022.03.02 ~',
+        startDate: '220302',
+        badgeBg: '#0b2545',
+        badgeFg: '#56cfe1',
+        dotColor: '#134074'
       },
       {
-        stage: '2nd Mini Album（範例）',
+        stage: '2nd Mini Album',
+        region: 'KOREA',
         title: 'SHINING UP',
-        period: '📅 2022.XX.XX ~ 2022.XX.XX',
-        startDate: '220829'
+        period: '📅 2022.08.29 ~',
+        startDate: '220829',
+        badgeBg: '#19a7ce',
+        badgeFg: '#ffffff',
+        dotColor: '#19a7ce'
       },
       {
-        stage: '3rd Mini Album（範例）',
+        stage: '3rd Mini Album',
+        region: 'KOREA',
         title: 'ON and ON',
-        period: '📅 2022.XX.XX ~ 2022.XX.XX',
-        startDate: '221122'
+        period: '📅 2022.11.22 ~',
+        startDate: '221122',
+        badgeBg: '#10b981',
+        badgeFg: '#ffffff',
+        dotColor: '#10b981'
+      },
+      {
+        stage: '4th Mini Album',
+        region: 'KOREA',
+        title: '폭풍전야 (The Calm Before the Storm)',
+        period: '📅 2023.04.17 ~',
+        startDate: '230417',
+        badgeBg: '#ec4899',
+        badgeFg: '#ffffff',
+        dotColor: '#ec4899'
+      },
+      {
+        stage: '1st Single Album',
+        region: 'KOREA',
+        title: '폭풍 속으로 (INTO THE TEMPEST)',
+        period: '📅 2023.09.20 ~',
+        startDate: '230920',
+        badgeBg: '#ea580c',
+        badgeFg: '#ffffff',
+        dotColor: '#ea580c'
+      },
+      {
+        stage: 'Digital Single',
+        region: 'JAPAN',
+        title: 'Baddest Behavior',
+        period: '📅 2024.01.31 ~',
+        startDate: '240131',
+        badgeBg: '#1a2417',
+        badgeFg: '#84cc16',
+        dotColor: '#65a30d'
+      },
+      {
+        stage: '5th Mini Album',
+        region: 'KOREA',
+        title: 'TEMPEST Voyage',
+        period: '📅 2024.03.11 ~',
+        startDate: '240311',
+        badgeBg: '#e2c799',
+        badgeFg: '#4a3519',
+        dotColor: '#d4a359'
+      },
+      {
+        stage: '1st Mini Album',
+        region: 'JAPAN',
+        title: 'BANG!',
+        period: '📅 2024.04.10 ~',
+        startDate: '240410',
+        badgeBg: '#0284c7',
+        badgeFg: '#ffffff',
+        dotColor: '#0284c7'
+      },
+      {
+        stage: '2nd Mini Album',
+        region: 'JAPAN',
+        title: 'BUBBLE GUM',
+        period: '📅 2024.12.11 ~',
+        startDate: '241211',
+        badgeBg: '#2b1924',
+        badgeFg: '#f472b6',
+        dotColor: '#db2777'
+      },
+      {
+        stage: '6th Mini Album',
+        region: 'KOREA',
+        title: 'RE: Full of Youth',
+        period: '📅 2025.03.31 ~',
+        startDate: '250331',
+        badgeBg: '#facc15',
+        badgeFg: '#292218',
+        dotColor: '#eab308'
+      },
+      {
+        stage: 'Digital Single',
+        region: 'JAPAN',
+        title: 'My Way',
+        period: '📅 2025.07.23 ~',
+        startDate: '250723',
+        badgeBg: '#2e1d59',
+        badgeFg: '#e9d5ff',
+        dotColor: '#5b21b6'
+      },
+      {
+        stage: '7th Mini Album',
+        region: 'KOREA',
+        title: 'As I am',
+        period: '📅 2025.10.27 ~',
+        startDate: '251027',
+        badgeBg: '#6b6763',
+        badgeFg: '#ffffff',
+        dotColor: '#6b6763'
       }
     ];
 
@@ -660,7 +802,7 @@
     yearsAvatar.addEventListener('error', () => {
       if (!yearsAvatar.dataset.fallback) {
         yearsAvatar.dataset.fallback = '1';
-        yearsAvatar.src = 'profile/profile_250222.jpg';
+        yearsAvatar.src = 'profile/profile_230401.jpg';
       }
     });
 
@@ -694,14 +836,19 @@
     const activitiesPanel = document.getElementById('activitiesPanel');
 
     activitiesPanel.innerHTML = ACTIVITIES_LIST.map(act => `
-      <a class="activity-link" href="day.html?date=${encodeURIComponent(act.startDate)}">
+      <a class="activity-link" href="day.html?date=${encodeURIComponent(act.startDate)}" style="--dot-color:${act.dotColor};">
         <span class="activity-dot" aria-hidden="true"></span>
         <span class="activity-body">
-          <span class="activity-stage">${escapeHtml(act.stage)}</span>
+          <span class="activity-stage-row">
+            <span class="era-badge" style="--badge-bg:${act.badgeBg}; --badge-fg:${act.badgeFg};">${escapeHtml(act.stage)}</span>
+          </span>
           <span class="activity-title">${escapeHtml(act.title)}</span>
           <span class="activity-period">${escapeHtml(act.period)}</span>
         </span>
-        <span class="activity-arrow">→</span>
+        <span class="activity-right">
+          ${act.region ? `<span class="region-badge">${escapeHtml(act.region)}</span>` : ''}
+          <span class="activity-arrow">→</span>
+        </span>
       </a>
     `).join('');
 

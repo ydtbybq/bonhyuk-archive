@@ -120,6 +120,10 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .month-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
     .month-label {
       font-size: 1rem;
       font-weight: 800;
@@ -128,7 +132,7 @@
     }
 
     /* =========================================
-       4. Calendar 月曆視圖與日期格子（含 4/17 生日標記）
+       4. Calendar 月曆視圖、日期格子與底部泡泡統計列
        ========================================= */
     .calendar-card {
       background: var(--card);
@@ -162,12 +166,10 @@
       font-size: 0.95rem;
     }
     .day-cell.empty { background: transparent; }
-    /* 無資料的日期（灰階淡化） */
     .day-cell.inactive {
       color: #d6ccc5;
       background: #fcfaf8;
     }
-    /* 有資料的日期（淺橘色可點擊跳轉至 day.html） */
     .day-cell.active {
       background: var(--orange-soft);
       color: var(--text);
@@ -179,7 +181,6 @@
       background: var(--orange);
       color: #fff;
     }
-    /* 偶像生日（4/17）數字下方橘色膠囊小底線 */
     .day-cell.birthday-day .day-num {
       display: inline-flex;
       flex-direction: column;
@@ -192,6 +193,19 @@
       border-radius: 999px;
       background: #ff7b29;
       margin-top: 3px;
+    }
+    /* 月曆底部當月泡泡訊息數量統計列 */
+    .month-bubble-stats {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--orange-deep);
+      background: var(--orange-soft);
+      border-radius: 14px;
+      padding: 10px 14px;
     }
 
     /* =========================================
@@ -237,8 +251,6 @@
       border-color: var(--orange);
       color: #fff;
     }
-
-    /* 桌機版 Gallery 卡片網格 */
     .gallery-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
@@ -260,7 +272,6 @@
       background: #f5ece6;
       cursor: pointer;
     }
-    /* 語音檔案專屬格子樣式 */
     .voice-tile {
       height: 175px;
       display: flex;
@@ -380,7 +391,6 @@
       border-radius: 12px;
       object-fit: contain;
     }
-    /* 燈箱底部日期與來源跳轉條 */
     .lb-bottom-info {
       width: 100%;
       max-width: 680px;
@@ -424,17 +434,18 @@
       </div>
       <div class="month-controls">
         <button class="month-btn" id="prevMonth">‹</button>
-        <div class="month-label" id="monthLabel">2026 · 1月</div>
+        <div class="month-label" id="monthLabel">Loading...</div>
         <button class="month-btn" id="nextMonth">›</button>
       </div>
     </div>
 
-    <!-- 【區塊三】Calendar 月曆視圖（預設顯示） -->
+    <!-- 【區塊三】Calendar 月曆視圖（資料載入完成後渲染，避免閃現預設月份） -->
     <section class="calendar-card" id="calendarView">
       <div class="weekdays">
         <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
       </div>
-      <div class="days-grid" id="daysGrid"></div>
+      <div class="days-grid" id="daysGrid"><div class="empty-msg" style="grid-column:1/-1;">Loading...</div></div>
+      <div class="month-bubble-stats" id="monthBubbleStats" style="display:none;"></div>
     </section>
 
     <!-- 【區塊四】Gallery 媒體藝廊視圖（預設隱藏，點擊 Gallery 鈕切換顯示） -->
@@ -470,15 +481,20 @@
     const MONTH_NAMES_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     const params = new URLSearchParams(window.location.search);
 
-    let currentYear = Number(params.get('year')) || 2026;
-    let currentMonth = Number(params.get('month')) || 1;
+    const MAX_YEAR = 2026;
+    const MAX_MONTH_IN_2026 = 10; // 入伍前主檔停留在 2026 年 10 月
+
+    let currentYear = clampYear(Number(params.get('year')) || 2026);
+    let currentMonth = clampMonthForYear(currentYear, Number(params.get('month')) || 1);
     let currentMode = params.get('view') === 'gallery' ? 'gallery' : 'calendar';
-    let currentGroup = 'solo'; // 預設顯示單人媒體（🐶）
+    let currentGroup = 'solo';
 
     let archiveData = { bubble: [], sns: [], media: [] };
-    let dateActivityMap = {}; // 紀錄每一天有資料的分類集合
+    let dateActivityMap = {};
+    let bubbleMonthCountMap = {}; // 依 yymm（如 2303）統計當月泡泡訊息筆數
 
     const daysGrid = document.getElementById('daysGrid');
+    const monthBubbleStats = document.getElementById('monthBubbleStats');
     const galleryGrid = document.getElementById('galleryGrid');
     const monthLabel = document.getElementById('monthLabel');
     const galleryMonthBadge = document.getElementById('galleryMonthBadge');
@@ -486,12 +502,11 @@
     const galleryView = document.getElementById('galleryView');
     const btnCalendarMode = document.getElementById('btnCalendarMode');
     const btnGalleryMode = document.getElementById('btnGalleryMode');
+    const prevMonthBtn = document.getElementById('prevMonth');
+    const nextMonthBtn = document.getElementById('nextMonth');
 
     /* =========================================
        B. 子倉庫（GitHub Pages）網址對照表與路徑解析
-       說明：
-       - sticker/、voices/、videos/、profile/ 維持主倉庫相對路徑
-       - bubble 與 sns 圖片依 6 碼日期前兩碼（22~26）拼接對應子倉庫網址
        ========================================= */
     const MEDIA_BASE_MAP = {
       bubble: {
@@ -517,7 +532,6 @@
       const cleanPath = raw.replace(/^\/+/, '');
       const lower = cleanPath.toLowerCase();
 
-      // 貼圖、語音、影片、頭像留在主倉庫
       if (
         lower.startsWith('sticker/') ||
         lower.startsWith('voices/') ||
@@ -528,7 +542,6 @@
         return cleanPath;
       }
 
-      // 圖片依來源（bubble / sns）與年份前兩碼接上子倉庫 GitHub Pages 網址
       const yy = normDate(dateStr).slice(0, 2);
       const base = (MEDIA_BASE_MAP[sourceType] && MEDIA_BASE_MAP[sourceType][yy]) || '';
       if (!base) return cleanPath;
@@ -536,10 +549,24 @@
     }
 
     /* =========================================
-       C. 日期格式化與媒體分類輔助函式
+       C. 日期、年份上限與泡泡統計索引輔助函式
        ========================================= */
     function normDate(d) {
       return String(d || '').replace(/\D/g, '').trim();
+    }
+
+    function clampYear(y) {
+      if (!y || Number.isNaN(y)) return MAX_YEAR;
+      return Math.min(MAX_YEAR, Math.max(2022, y));
+    }
+
+    // 若在 2026 年，月份上限限制在 10 月；切到其他年份則保留原本月份（1~12）
+    function clampMonthForYear(year, month) {
+      const m = Math.min(12, Math.max(1, Number(month) || 1));
+      if (year === MAX_YEAR && m > MAX_MONTH_IN_2026) {
+        return MAX_MONTH_IN_2026;
+      }
+      return m;
     }
 
     function formatDotDate(yymmdd) {
@@ -547,9 +574,11 @@
       return `${yymmdd.slice(0, 2)}.${yymmdd.slice(2, 4)}.${yymmdd.slice(4, 6)}`;
     }
 
-    // 建立每日活動索引，決定月曆上哪些日期可以點擊
+    // 建立每日活動索引與每月泡泡訊息數量索引
     function buildActivityMap() {
       dateActivityMap = {};
+      bubbleMonthCountMap = {};
+
       ['bubble', 'sns', 'media'].forEach(cat => {
         (archiveData[cat] || []).forEach(item => {
           const d = normDate(item.date);
@@ -558,15 +587,22 @@
           dateActivityMap[d].add(cat);
         });
       });
+
+      // 統計 Bubble 各月（yymm）訊息條數（自 2023.03 / 2303 起算）
+      (archiveData.bubble || []).forEach(item => {
+        const d = normDate(item.date);
+        if (!/^\d{6}$/.test(d)) return;
+        const yymm = d.slice(0, 4);
+        if (yymm < '2303') return;
+        bubbleMonthCountMap[yymm] = (bubbleMonthCountMap[yymm] || 0) + 1;
+      });
     }
 
-    // 判斷是否為團體／隊友合照（檔名結尾含 _t）
     function isGroupMedia(filename) {
       const clean = String(filename || '').split('/').pop().toLowerCase();
       return /_t\.[a-z0-9]+$/.test(clean);
     }
 
-    // 根據副檔名或路徑判斷媒體類型（圖片 / 影片 / 語音）
     function guessMediaKind(path) {
       const lower = String(path || '').toLowerCase();
       if (lower.includes('_voice_') || lower.startsWith('voices/') || lower.startsWith('voice/') || /\.(mp3|wav|m4a|ogg)$/.test(lower)) {
@@ -585,12 +621,10 @@
       const prefix = yy + mm;
       const collected = [];
 
-      // 1. 收集 Bubble 裡的圖片、影片與語音（排除貼圖 sticker）
       (archiveData.bubble || []).forEach((item, idx) => {
         const d = normDate(item.date);
         if (!d.startsWith(prefix)) return;
 
-        // 排除貼圖：不讓 .webp 貼圖出現在 Gallery 中
         if (item.type === 'sticker') return;
 
         const asset = item.asset || (['image', 'voice', 'video'].includes(item.type) ? item.text_ko : '');
@@ -614,7 +648,6 @@
         });
       });
 
-      // 2. 收集 SNS 貼文裡的圖片與影片
       (archiveData.sns || []).forEach((post, idx) => {
         const d = normDate(post.date);
         if (!d.startsWith(prefix)) return;
@@ -635,13 +668,11 @@
         });
       });
 
-      // 由舊到新依日期與順序排序
       collected.sort((a, b) => {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
         return a.order - b.order;
       });
 
-      // 去除重複檔案
       const seen = new Set();
       return collected.filter(entry => {
         const key = `${entry.date}_${entry.filename}_${entry.sourceLabel}`;
@@ -652,7 +683,7 @@
     }
 
     /* =========================================
-       E. 畫面渲染函式（導覽列狀態 / 月曆格子 / 藝廊網格）
+       E. 畫面渲染函式（導覽列狀態 / 月曆格子 / 泡泡統計 / 藝廊網格）
        ========================================= */
     function renderHeaderState() {
       document.querySelectorAll('.year-pill').forEach(btn => {
@@ -661,10 +692,26 @@
       monthLabel.textContent = `${currentYear} · ${currentMonth}月`;
       galleryMonthBadge.textContent = MONTH_NAMES_EN[currentMonth - 1];
 
+      // 2026 年 10 月為主檔終點，停用往後按鍵
+      const isAtUpperBound = (currentYear === MAX_YEAR && currentMonth >= MAX_MONTH_IN_2026);
+      nextMonthBtn.disabled = isAtUpperBound;
+
       btnCalendarMode.classList.toggle('active', currentMode === 'calendar');
       btnGalleryMode.classList.toggle('active', currentMode === 'gallery');
       calendarView.style.display = currentMode === 'calendar' ? 'block' : 'none';
       galleryView.style.display = currentMode === 'gallery' ? 'block' : 'none';
+    }
+
+    function renderMonthBubbleStats(yy, mm) {
+      const yymm = yy + mm;
+      if (yymm < '2303') {
+        monthBubbleStats.style.display = 'none';
+        monthBubbleStats.textContent = '';
+        return;
+      }
+      const count = bubbleMonthCountMap[yymm] || 0;
+      monthBubbleStats.style.display = 'block';
+      monthBubbleStats.textContent = `📊20${yy}.${mm}：💬${count}`;
     }
 
     function renderCalendar() {
@@ -674,18 +721,16 @@
       const totalDays = new Date(currentYear, currentMonth, 0).getDate();
 
       let html = '';
-      // 補齊每月 1 號前的空白格子
       for (let i = 0; i < firstDay; i++) {
         html += `<div class="day-cell empty"></div>`;
       }
 
-      // 產生當月 1 號至月底的日期格子
       for (let d = 1; d <= totalDays; d++) {
         const dd = String(d).padStart(2, '0');
         const yymmdd = yy + mm + dd;
         const cats = dateActivityMap[yymmdd];
         const isActive = Boolean(cats && cats.size > 0);
-        const isBirthday = (currentMonth === 4 && d === 17); // 4 月 17 日生日標記
+        const isBirthday = (currentMonth === 4 && d === 17);
         const bClass = isBirthday ? ' birthday-day' : '';
 
         if (isActive) {
@@ -703,6 +748,7 @@
         }
       }
       daysGrid.innerHTML = html;
+      renderMonthBubbleStats(yy, mm);
     }
 
     function renderGallery() {
@@ -739,7 +785,7 @@
             </div>
           `;
         } else {
-          visualHtml = `<img src="${escapeAttr(item.path)}" loading="lazy" alt="" onclick="openLightboxByPayload('${payload}')" />`;
+          visualHtml = `<img src="${escapeAttr(item.path)}" loading="lazy" decoding="async" alt="" onclick="openLightboxByPayload('${payload}')" />`;
         }
 
         return `
@@ -769,7 +815,7 @@
       } else if (item.kind === 'voice') {
         inner.innerHTML = `<div style="background:#fff0e3; padding:24px; border-radius:18px; text-align:center;"><div style="font-size:2rem; margin-bottom:10px;">🎙️</div><audio src="${escapeAttr(item.path)}" controls autoplay></audio></div>`;
       } else {
-        inner.innerHTML = `<img src="${escapeAttr(item.path)}" alt="" />`;
+        inner.innerHTML = `<img src="${escapeAttr(item.path)}" decoding="async" alt="" />`;
       }
 
       dlBtn.href = item.path;
@@ -803,26 +849,30 @@
        ========================================= */
     document.querySelectorAll('.year-pill').forEach(btn => {
       btn.addEventListener('click', () => {
-        currentYear = Number(btn.dataset.year);
+        currentYear = clampYear(Number(btn.dataset.year));
+        currentMonth = clampMonthForYear(currentYear, currentMonth);
         renderAll();
       });
     });
 
-    document.getElementById('prevMonth').addEventListener('click', () => {
+    prevMonthBtn.addEventListener('click', () => {
       currentMonth--;
       if (currentMonth < 1) {
         currentMonth = 12;
         currentYear = Math.max(2022, currentYear - 1);
       }
+      currentMonth = clampMonthForYear(currentYear, currentMonth);
       renderAll();
     });
 
-    document.getElementById('nextMonth').addEventListener('click', () => {
+    nextMonthBtn.addEventListener('click', () => {
+      if (currentYear === MAX_YEAR && currentMonth >= MAX_MONTH_IN_2026) return;
       currentMonth++;
       if (currentMonth > 12) {
         currentMonth = 1;
-        currentYear = Math.min(2026, currentYear + 1);
+        currentYear = Math.min(MAX_YEAR, currentYear + 1);
       }
+      currentMonth = clampMonthForYear(currentYear, currentMonth);
       renderAll();
     });
 
@@ -848,9 +898,9 @@
     });
 
     /* =========================================
-       H. 載入 data.json 並啟動初始渲染
+       H. 載入 data.json（防快取）並啟動初始渲染
        ========================================= */
-    fetch('data.json', { cache: 'no-store' })
+    fetch(`data.json?v=${Date.now()}`, { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
         archiveData = data;

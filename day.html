@@ -243,8 +243,9 @@
       display: block;
     }
     .standalone-audio {
-      max-width: 280px;
-      width: 100%;
+      width: 250px;       /* 強制給予明確寬度，主動把外層的 standalone-media-wrap 撐開 */
+      max-width: 100%;    /* 確保在極窄的手機螢幕上不會超出外層的 78% 上限 */
+      height: 40px;       /* 給予標準高度，避免高度塌陷 */
       display: block;
       border-radius: 24px;
     }
@@ -997,12 +998,7 @@
           if (lower.endsWith('.mp4')) {
             mediaTag = `<video class="standalone-media-video" src="${escapeAttr(resolvedUrl)}" controls preload="metadata"></video>`;
           } else if (isAudioType || lower.startsWith('voices/') || lower.startsWith('voice/') || lower.includes('_voice_') || /\.(mp3|wav|m4a|ogg)$/.test(lower)) {
-            const mime = getAudioMimeType(lower);
-            mediaTag = `
-              <audio class="standalone-audio" controls preload="metadata">
-                <source src="${escapeAttr(resolvedUrl)}"${mime ? ` type="${mime}"` : ''} />
-              </audio>
-            `;
+            mediaTag = `<audio class="standalone-audio" src="${escapeAttr(resolvedUrl)}" controls preload="metadata"></audio>`;
           } else {
             mediaTag = `<img class="standalone-media-img" src="${escapeAttr(resolvedUrl)}" loading="lazy" alt="" onclick="zoomImage('${escapeAttr(resolvedUrl)}')" />`;
           }

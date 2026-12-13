@@ -9,7 +9,7 @@
        1. 全站色彩變數與基礎版面設定
        ========================================= */
     :root {
-      --bg: #fff8f2;           /* 整體背景暖米白（對齊 calendar / day） */
+      --bg: #fff8f2;           /* 整體背景暖米白 */
       --card: #ffffff;         /* 卡片純白背景 */
       --orange: #ff944d;       /* 主視覺橘色 */
       --orange-deep: #e86617;  /* 深橘色 */
@@ -53,7 +53,7 @@
 
     /* =========================================
        3. 第一排：無框浮動 On This Day 快捷工具列
-          🐶 On This Day [🎲] [12] / [10] [Go]
+          電腦版緊湊靠左；手機版維持單行不換行
        ========================================= */
     .otd-bar-wrap {
       margin-bottom: 16px;
@@ -61,17 +61,19 @@
     .otd-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
       gap: 8px;
-      padding: 2px 2px;
+      padding: 2px 0;
     }
     .otd-left {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .otd-title {
+      font-family: inherit;
       font-size: 1rem;
       font-weight: 800;
       color: var(--orange-deep);
@@ -81,14 +83,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
       border: 1.5px solid #ffd4b3;
       background: var(--orange-soft);
       color: var(--orange-deep);
-      font-size: 0.85rem;
+      font-family: inherit;
+      font-size: 0.84rem;
       font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
       transition: all 0.15s;
     }
     .random-btn:hover {
@@ -99,34 +103,38 @@
     .otd-controls {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      flex-shrink: 0;
     }
     .otd-controls select {
-      padding: 5px 8px;
-      border-radius: 10px;
+      padding: 4px 6px;
+      border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 0.88rem;
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
     }
     .date-sep {
+      font-family: inherit;
       font-weight: 800;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
-    /* Go 按鈕：參考 ARTIST 徽章配色 */
+    /* Go 按鈕：參考 ARTIST 徽章配色，字體對齊 On This Day */
     .otd-go-btn {
       background: var(--artist-coral);
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      font-weight: 900;
-      letter-spacing: 0.4px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
       transition: opacity 0.15s, transform 0.12s;
     }
     .otd-go-btn:hover {
@@ -138,7 +146,6 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 10px;
-      padding-left: 2px;
     }
     .otd-results.open {
       display: flex;
@@ -164,7 +171,7 @@
     }
 
     /* =========================================
-       4. 第二排：年份膠囊（對齊 calendar.html）＋ 🫡 搜尋框 🔍
+       4. 第二排：年份膠囊 ＋ 🫡 搜尋框 🔍
        ========================================= */
     .nav-panel {
       background: var(--card);
@@ -178,7 +185,7 @@
     }
     .year-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
       width: 100%;
     }
@@ -187,13 +194,15 @@
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      padding: 5px 11px;
+      padding: 6px 4px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #fffdfb;
       color: var(--text);
+      font-family: inherit;
       font-weight: 700;
       font-size: 0.84rem;
+      min-width: 0;
       transition: all 0.15s;
     }
     .year-pill:hover {
@@ -205,8 +214,8 @@
       display: flex;
       align-items: stretch;
       gap: 8px;
+      width: 100%;
     }
-    /* 🫡 按鈕改為白底（同年份膠囊） */
     .military-btn {
       display: inline-flex;
       align-items: center;
@@ -239,13 +248,13 @@
       border: 1px solid var(--border);
       background: #fffdfb;
       color: var(--text);
+      font-family: inherit;
       font-size: 0.88rem;
       outline: none;
     }
     .search-input:focus {
       border-color: var(--orange);
     }
-    /* 🔍 按鈕改為原本 🫡 的淺橘底色 */
     .search-submit-btn {
       padding: 8px 13px;
       border-radius: 10px;
@@ -265,7 +274,7 @@
     }
 
     /* =========================================
-       5. 第三排：歡迎泡泡＋右下角發送時間（參考 day.html）
+       5. 第三排：歡迎泡泡＋右下角發送時間
        ========================================= */
     .bubble-row {
       display: flex;
@@ -340,40 +349,59 @@
     }
 
     /* =========================================
-       6. 第四排：無框浮在底色＋預設全收合 Activities [v]
-          - 連續垂直時間軸線 + 活動標題旁凸顯圓點
-          - 淡色實線分隔各項目
-          - 三層文字對比 + 整列可點擊跳轉
+       6. 第四排：Activities（字體對齊 On This Day + 參考 day.html 回覆按鈕美化開關）
        ========================================= */
     .activities-section {
-      padding: 2px 2px;
+      padding: 2px 0;
     }
-    .activities-toggle {
-      width: 100%;
-      background: none;
-      border: none;
-      padding: 4px 2px;
+    .activities-header {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 1.02rem;
+      gap: 8px;
+      padding: 2px 0;
+    }
+    .activities-title {
+      font-family: inherit;
+      font-size: 1rem;
       font-weight: 800;
-      color: var(--text);
+      color: var(--orange-deep);
+      white-space: nowrap;
+    }
+    /* 參考 day.html 的 .reply-toggle-btn 風格美化展開開關 */
+    .activities-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      color: #6e5d53;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 10px;
       cursor: pointer;
-      text-align: left;
+      transition: all 0.15s ease;
     }
-    .activities-toggle:hover .toggle-chevron {
+    .activities-toggle-btn:hover {
+      background: var(--orange-soft);
+      border-color: #ffd4b3;
       color: var(--orange-deep);
     }
-    .toggle-chevron {
-      font-size: 0.86rem;
-      color: var(--muted);
-      transition: transform 0.2s ease;
+    .toggle-arrow {
       display: inline-block;
+      font-size: 0.76rem;
+      line-height: 1;
+      transition: transform 0.2s ease;
     }
-    .activities-toggle[aria-expanded="true"] .toggle-chevron {
-      transform: rotate(180deg);
+    .activities-toggle-btn[aria-expanded="true"] {
+      background: var(--orange-soft);
+      border-color: #ffd4b3;
       color: var(--orange-deep);
+    }
+    .activities-toggle-btn[aria-expanded="true"] .toggle-arrow {
+      transform: rotate(180deg);
     }
 
     .activities-panel {
@@ -384,7 +412,6 @@
       display: block;
     }
 
-    /* 整列可點擊 <a> */
     .activity-link {
       position: relative;
       display: flex;
@@ -404,7 +431,6 @@
       background: rgba(255, 240, 227, 0.45);
     }
 
-    /* 左側一直線往下延伸的豎線 */
     .activity-link::before {
       content: "";
       position: absolute;
@@ -422,7 +448,6 @@
       height: 24px;
     }
 
-    /* 活動主標題旁的凸顯圓點 */
     .activity-dot {
       position: absolute;
       left: 4px;
@@ -444,21 +469,18 @@
       flex-direction: column;
       gap: 3px;
     }
-    /* 第一行：小一號、橘棕色標籤字 */
     .activity-stage {
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--era-tag);
       line-height: 1.3;
     }
-    /* 第二行：深色粗體主標題 */
     .activity-title {
       font-size: 0.98rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.35;
     }
-    /* 第三行：淺灰色小字日期 */
     .activity-period {
       font-size: 0.78rem;
       font-weight: 500;
@@ -471,6 +493,52 @@
       color: var(--orange-deep);
       flex-shrink: 0;
       padding-right: 4px;
+    }
+
+    /* =========================================
+       7. 手機版微調：確保第一排完整單行、第二排左右對稱
+       ========================================= */
+    @media (max-width: 520px) {
+      body {
+        padding: 16px 10px 64px;
+      }
+      .otd-bar {
+        gap: 5px;
+      }
+      .otd-left {
+        gap: 4px;
+      }
+      .otd-title {
+        font-size: 0.92rem;
+      }
+      .random-btn {
+        padding: 2px 7px;
+        font-size: 0.8rem;
+      }
+      .otd-controls {
+        gap: 3px;
+      }
+      .otd-controls select {
+        padding: 4px 4px;
+        font-size: 0.8rem;
+      }
+      .date-sep {
+        font-size: 0.8rem;
+      }
+      .otd-go-btn {
+        padding: 4px 8px;
+        font-size: 0.78rem;
+      }
+      .nav-panel {
+        padding: 12px 12px;
+      }
+      .year-tabs {
+        gap: 4px;
+      }
+      .year-pill {
+        padding: 6px 2px;
+        font-size: 0.78rem;
+      }
     }
   </style>
 </head>
@@ -539,12 +607,14 @@
       </div>
     </section>
 
-    <!-- 【第四排】無框浮在底色＋預設全收合 Activities [v] -->
+    <!-- 【第四排】無框浮在底色＋預設全收合 Activities -->
     <section class="activities-section" aria-label="Activities">
-      <button class="activities-toggle" id="activitiesToggle" type="button" aria-expanded="false" aria-controls="activitiesPanel">
-        <span>💿 Activities</span>
-        <span class="toggle-chevron">[v]</span>
-      </button>
+      <div class="activities-header">
+        <span class="activities-title">💿 Activities</span>
+        <button class="activities-toggle-btn" id="activitiesToggle" type="button" aria-expanded="false" aria-controls="activitiesPanel" aria-label="展開或收合 Activities 清單">
+          <span class="toggle-arrow">▾</span>
+        </button>
+      </div>
       <div class="activities-panel" id="activitiesPanel"></div>
     </section>
   </div>
@@ -552,10 +622,6 @@
   <script>
     /* =========================================
        【自訂設定區】活動 / 回歸期清單（可隨時新增修改）
-       - stage：第一行橘棕色標籤字（如 Pre-debut、1st Mini Album）
-       - title：第二行深色粗體主標題（如 TEMPEST、It's ME, It's WE）
-       - period：第三行日期區間文字（如 📅 2022.01.03 ~ 2022.01.31）
-       - startDate：跳轉目標日期（6碼 yymmdd）
        ========================================= */
     const ACTIVITIES_LIST = [
       {

@@ -205,7 +205,6 @@
       color: var(--muted);
       white-space: nowrap;
     }
-    /* 貼圖圖片樣式（無放大、無下載，僅純展示） */
     .sticker-img {
       max-width: 148px;
       max-height: 148px;
@@ -572,7 +571,7 @@
     <section class="otd-nav-panel" id="otdNavPanel" style="display:none;">
       <div class="otd-date-controls">
         <button class="otd-arrow-btn" id="otdPrevDate" title="前一天">‹</button>
-        <div class="otd-mmdd-label" id="otdMmddLabel">01 · 01</div>
+        <div class="otd-mmdd-label" id="otdMmddLabel">01 / 01</div>
         <button class="otd-arrow-btn" id="otdNextDate" title="後一天">›</button>
       </div>
       <div class="otd-year-tabs" id="otdYearTabs"></div>
@@ -623,9 +622,6 @@
 
     /* =========================================
        B. 子倉庫（GitHub Pages）網址對照表與路徑解析
-       說明：
-       - sticker/、voices/、videos/、profile/ 維持主倉庫相對路徑
-       - bubble 與 sns 圖片依 6 碼日期前兩碼（22~26）拼接對應子倉庫網址
        ========================================= */
     const MEDIA_BASE_MAP = {
       bubble: {
@@ -644,25 +640,40 @@
     };
 
     function resolveMediaUrl(sourceType, dateStr, relPath) {
-      const raw = String(relPath || '').trim();
+      let raw = String(relPath || '').trim();
       if (!raw) return '';
       if (/^https?:\/\//i.test(raw)) return raw;
+
+      const yy = normDate(dateStr).slice(0, 2);
+      const yyyy = yy ? `20${yy}` : '';
+
+      // 若只有檔名沒有斜線，依副檔名自動補上對應資料夾前綴
+      if (!raw.includes('/')) {
+        const lowerOnly = raw.toLowerCase();
+        if (lowerOnly.endsWith('.webp')) {
+          raw = `sticker/${raw}`;
+        } else if (lowerOnly.endsWith('.mp4')) {
+          raw = yyyy ? `videos/${yyyy}/${raw}` : `videos/${raw}`;
+        } else if (/\.(mp3|wav|m4a|ogg)$/.test(lowerOnly)) {
+          raw = `voices/${raw}`;
+        } else if (yyyy) {
+          raw = `images/${yyyy}/${raw}`;
+        }
+      }
 
       const cleanPath = raw.replace(/^\/+/, '');
       const lower = cleanPath.toLowerCase();
 
-      // 貼圖、語音、影片、頭像留在主倉庫
       if (
         lower.startsWith('sticker/') ||
         lower.startsWith('voices/') ||
+        lower.startsWith('voice/') ||
         lower.startsWith('videos/') ||
         lower.startsWith('profile/')
       ) {
         return cleanPath;
       }
 
-      // 圖片依來源（bubble / sns）與年份前兩碼接上子倉庫 GitHub Pages 網址
-      const yy = normDate(dateStr).slice(0, 2);
       const base = (MEDIA_BASE_MAP[sourceType] && MEDIA_BASE_MAP[sourceType][yy]) || '';
       if (!base) return cleanPath;
       return `${base.replace(/\/+$/, '')}/${cleanPath}`;
@@ -673,9 +684,11 @@
        ========================================= */
     const PROFILE_ENTRIES = [
       { date: '230317', file: 'profile/profile_230317.jpg' },
+      { date: '230318', file: 'profile/profile_230318.jpg' },
       { date: '230401', file: 'profile/profile_230401.jpg' },
+      { date: '230402', file: 'profile/profile_230402.jpg' },
       { date: '230405', file: 'profile/profile_230405.jpg' },
-      { date: '230508', file: 'profile/profile_230508.jpg' },
+      { date: '230508', file: 'profile/profile_230528.jpg' },
       { date: '230801', file: 'profile/profile_230801.jpg' },
       { date: '231004', file: 'profile/profile_231004.jpg' },
       { date: '231108', file: 'profile/profile_231108.jpg' },
@@ -695,7 +708,7 @@
     ];
 
     /* =========================================
-       D. OpenCC 簡繁中文轉換與共用工具函式
+       D. OpenCC 簡繁中文轉換、時間格式化與工具函式
        ========================================= */
     const s2twConverter = (window.OpenCC && window.OpenCC.Converter)
       ? window.OpenCC.Converter({ from: 'cn', to: 'twp' })
@@ -720,6 +733,25 @@
       return String(d || '').replace(/\D/g, '').trim();
     }
 
+    function normalizeTimeToHms(timeStr) {
+      const s = String(timeStr || '').trim();
+      if (!s) return '99:99:99';
+      const match = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+      if (!match) return s;
+      const hh = match[1].padStart(2, '0');
+      const mm = match[2].padStart(2, '0');
+      const ss = (match[3] || '00').padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function formatDisplayTime(timeStr) {
+      const s = String(timeStr || '').trim();
+      if (!s) return '';
+      const match = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+      if (!match) return s;
+      return `${match[1].padStart(2, '0')}:${match[2].padStart(2, '0')}`;
+    }
+
     function formatDisplayDate(yymmdd) {
       if (!/^\d{6}$/.test(yymmdd)) return yymmdd;
       const year = 2000 + Number(yymmdd.slice(0, 2));
@@ -733,7 +765,9 @@
     }
 
     function replaceNick(str) {
-      return String(str || '').replace(/@@/g, userNick);
+      return String(str || '')
+        .replace(/@@@/g, userNick)
+        .replace(/@@/g, userNick);
     }
 
     function getAvatarForDate(yymmdd) {
@@ -754,6 +788,16 @@
       const s = String(txt || '').trim().toLowerCase();
       if (!s || s.includes('\n')) return false;
       return /\.(jpg|jpeg|png|gif|webp|mp4|mp3|wav|m4a|ogg)$/.test(s);
+    }
+
+    // 擷取泡泡訊息可能存放媒體的路徑或檔名
+    function getBubbleMediaPath(row, koRaw) {
+      if (row.asset) return String(row.asset).trim();
+      if (Array.isArray(row.media_paths) && row.media_paths.length) return String(row.media_paths[0]).trim();
+      if (Array.isArray(row.media) && row.media.length) return String(row.media[0]).trim();
+      if (typeof row.image === 'string' && row.image.trim()) return row.image.trim();
+      if (isMediaFilenameText(koRaw)) return koRaw.trim();
+      return '';
     }
 
     function extractAllUrls(post) {
@@ -827,12 +871,25 @@
     function renderBubbleTab(items) {
       const avatarSrc = getAvatarForDate(currentDate);
 
-      return items.map((row, idx) => {
+      const sortedItems = items
+        .map((row, originIdx) => ({
+          row,
+          originIdx,
+          hms: normalizeTimeToHms(row.time)
+        }))
+        .sort((a, b) => {
+          if (a.hms !== b.hms) return a.hms.localeCompare(b.hms);
+          return a.originIdx - b.originIdx;
+        })
+        .map(entry => entry.row);
+
+      return sortedItems.map((row, idx) => {
         const itemDate = normDate(row.date || currentDate);
         const koRaw = replaceNick(row.text_ko || '').trim();
         const zhRaw = replaceNick(row.text_zh || '').trim();
+        const displayTime = formatDisplayTime(row.time || '');
         const isLiveHeader = koRaw.includes('bubble LIVE');
-        const isLiveDuration = /^📞?\s*\d{2}:\d{2}:\d{2}$/.test(koRaw);
+        const isLiveDuration = /^📞?\s*\d{1,2}:\d{2}(?::\d{2})?$/.test(koRaw);
 
         // 1. 泡泡直播開始通知
         if (isLiveHeader) {
@@ -852,7 +909,7 @@
                       <div class="embed-player-box" id="${playerId}" style="display:none;"></div>
                     ` : ''}
                   </div>
-                  <span class="bubble-time">${escapeHtml(row.time || '')}</span>
+                  <span class="bubble-time">${escapeHtml(displayTime)}</span>
                 </div>
               </div>
             </div>
@@ -872,14 +929,14 @@
                     <div class="text-ko">${escapeHtml(koRaw)}</div>
                     ${biliUrl ? `<a class="live-btn bili" href="${escapeAttr(biliUrl)}" target="_blank" rel="noopener">Bilibili</a>` : ''}
                   </div>
-                  <span class="bubble-time">${escapeHtml(row.time || '')}</span>
+                  <span class="bubble-time">${escapeHtml(displayTime)}</span>
                 </div>
               </div>
             </div>
           `;
         }
 
-        // 3. 貼圖訊息（無放大／無下載；僅在非 original 且有 text_zh 時顯示翻譯欄）
+        // 3. 貼圖訊息
         if (row.type === 'sticker') {
           let stickerRel = String(row.asset || koRaw || '').trim();
           if (stickerRel && !stickerRel.includes('/') && !stickerRel.toLowerCase().endsWith('.webp')) {
@@ -908,7 +965,7 @@
                       </div>
                     ` : ''}
                   </div>
-                  <span class="bubble-time">${escapeHtml(row.time || '')}</span>
+                  <span class="bubble-time">${escapeHtml(displayTime)}</span>
                 </div>
               </div>
             </div>
@@ -916,7 +973,7 @@
         }
 
         // 4. 圖片 / 影片 / 語音訊息
-        const rawMediaPath = row.asset || (isMediaFilenameText(koRaw) ? koRaw : '');
+        const rawMediaPath = getBubbleMediaPath(row, koRaw);
         if (rawMediaPath) {
           const resolvedUrl = resolveMediaUrl('bubble', itemDate, rawMediaPath);
           const lower = String(rawMediaPath).toLowerCase();
@@ -946,7 +1003,7 @@
                       </div>
                     ` : ''}
                   </div>
-                  <span class="bubble-time">${escapeHtml(row.time || '')}</span>
+                  <span class="bubble-time">${escapeHtml(displayTime)}</span>
                 </div>
               </div>
             </div>
@@ -956,6 +1013,9 @@
         // 5. 一般文字氣泡訊息
         const showTrans = (userLang !== 'original') && Boolean(zhRaw);
         const transText = convertChinese(zhRaw, userLang);
+        if (!koRaw && !showTrans) {
+          return '';
+        }
 
         return `
           <div class="bubble-row">
@@ -967,7 +1027,7 @@
                   ${koRaw ? `<div class="text-ko">${escapeHtml(koRaw)}</div>` : ''}
                   ${showTrans ? `<hr class="sns-divider" /><div class="text-zh">${escapeHtml(transText)}</div>` : ''}
                 </div>
-                <span class="bubble-time">${escapeHtml(row.time || '')}</span>
+                <span class="bubble-time">${escapeHtml(displayTime)}</span>
               </div>
             </div>
           </div>

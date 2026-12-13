@@ -243,9 +243,10 @@
       display: block;
     }
     .standalone-audio {
-      max-width: 260px;
+      max-width: 280px;
       width: 100%;
       display: block;
+      border-radius: 24px;
     }
     .media-trans-card {
       margin-top: 6px;
@@ -609,6 +610,7 @@
        ========================================= */
     const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const OTD_YEARS = ['22', '23', '24', '25', '26'];
+    const CACHE_KEY = 'bh_archive_data_v1';
     const params = new URLSearchParams(window.location.search);
 
     let currentDate = normDate(params.get('date') || '260101');
@@ -644,6 +646,9 @@
       if (!raw) return '';
       if (/^https?:\/\//i.test(raw)) return raw;
 
+      // 先去掉開頭的 ./ 或 /，避免路徑前綴不一致
+      raw = raw.replace(/^(?:\.\/|\/)+/, '');
+
       const yy = normDate(dateStr).slice(0, 2);
       const yyyy = yy ? `20${yy}` : '';
 
@@ -664,6 +669,7 @@
       const cleanPath = raw.replace(/^\/+/, '');
       const lower = cleanPath.toLowerCase();
 
+      // 貼圖、語音、影片、頭像留在主倉庫（bonhyuk-archive）
       if (
         lower.startsWith('sticker/') ||
         lower.startsWith('voices/') ||
@@ -790,13 +796,21 @@
       return /\.(jpg|jpeg|png|gif|webp|mp4|mp3|wav|m4a|ogg)$/.test(s);
     }
 
-    // 擷取泡泡訊息可能存放媒體的路徑或檔名
     function getBubbleMediaPath(row, koRaw) {
       if (row.asset) return String(row.asset).trim();
       if (Array.isArray(row.media_paths) && row.media_paths.length) return String(row.media_paths[0]).trim();
       if (Array.isArray(row.media) && row.media.length) return String(row.media[0]).trim();
       if (typeof row.image === 'string' && row.image.trim()) return row.image.trim();
       if (isMediaFilenameText(koRaw)) return koRaw.trim();
+      return '';
+    }
+
+    function getAudioMimeType(path) {
+      const lower = String(path || '').toLowerCase();
+      if (lower.endsWith('.m4a')) return 'audio/mp4';
+      if (lower.endsWith('.mp3')) return 'audio/mpeg';
+      if (lower.endsWith('.wav')) return 'audio/wav';
+      if (lower.endsWith('.ogg')) return 'audio/ogg';
       return '';
     }
 
@@ -974,14 +988,21 @@
 
         // 4. 圖片 / 影片 / 語音訊息
         const rawMediaPath = getBubbleMediaPath(row, koRaw);
-        if (rawMediaPath) {
-          const resolvedUrl = resolveMediaUrl('bubble', itemDate, rawMediaPath);
-          const lower = String(rawMediaPath).toLowerCase();
+        const isAudioType = ['voice', 'audio'].includes(String(row.type || '').toLowerCase());
+        if (rawMediaPath || isAudioType) {
+          const mediaSource = rawMediaPath || koRaw;
+          const resolvedUrl = resolveMediaUrl('bubble', itemDate, mediaSource);
+          const lower = String(mediaSource).toLowerCase();
           let mediaTag = '';
           if (lower.endsWith('.mp4')) {
-            mediaTag = `<video class="standalone-media-video" src="${escapeAttr(resolvedUrl)}" controls></video>`;
-          } else if (lower.startsWith('voices/') || lower.startsWith('voice/') || lower.includes('_voice_') || /\.(mp3|wav|m4a|ogg)$/.test(lower)) {
-            mediaTag = `<audio class="standalone-audio" src="${escapeAttr(resolvedUrl)}" controls></audio>`;
+            mediaTag = `<video class="standalone-media-video" src="${escapeAttr(resolvedUrl)}" controls preload="metadata"></video>`;
+          } else if (isAudioType || lower.startsWith('voices/') || lower.startsWith('voice/') || lower.includes('_voice_') || /\.(mp3|wav|m4a|ogg)$/.test(lower)) {
+            const mime = getAudioMimeType(lower);
+            mediaTag = `
+              <audio class="standalone-audio" controls preload="metadata">
+                <source src="${escapeAttr(resolvedUrl)}"${mime ? ` type="${mime}"` : ''} />
+              </audio>
+            `;
           } else {
             mediaTag = `<img class="standalone-media-img" src="${escapeAttr(resolvedUrl)}" loading="lazy" alt="" onclick="zoomImage('${escapeAttr(resolvedUrl)}')" />`;
           }
@@ -1317,9 +1338,12 @@
       btn.textContent = expanded ? '[ less ]' : '[ more... ]';
     };
 
+    // 底部 Calendar 跳轉至對應年份與月份（例如 230328 -> year=2023&month=3）
     function setupBottomNavigation() {
-      const yy = /^\d{6}$/.test(currentDate) ? '20' + currentDate.slice(0, 2) : '2026';
-      document.getElementById('calReturnBtn').href = `calendar.html?year=${yy}`;
+      const hasValidDate = /^\d{6}$/.test(currentDate);
+      const yy = hasValidDate ? '20' + currentDate.slice(0, 2) : '2026';
+      const mm = hasValidDate ? Number(currentDate.slice(2, 4)) : 1;
+      document.getElementById('calReturnBtn').href = `calendar.html?year=${yy}&month=${mm}`;
 
       const sorted = Array.from(allActiveDates).sort();
       const idx = sorted.indexOf(currentDate);
@@ -1461,24 +1485,51 @@
       showTab(activeTab);
     }
 
+    function applyArchiveData(data) {
+      archiveData = data || { bubble: [], sns: [], media: [] };
+
+      allActiveDates.clear();
+      ['bubble', 'sns', 'media'].forEach(cat => {
+        (archiveData[cat] || []).forEach(it => {
+          const nd = normDate(it.date);
+          if (nd) allActiveDates.add(nd);
+        });
+      });
+
+      renderDayPage();
+    }
+
+    // 1. 先立刻顯示當日標題與底部 Calendar 跳轉連結（避免空白等待）
     document.getElementById('dayTitle').textContent = formatDisplayDate(currentDate);
     document.getElementById('emojiTabs').innerHTML = '';
     document.getElementById('dayContent').innerHTML = '';
+    setupBottomNavigation();
 
+    // 2. 若同分頁曾載入過 data.json，先秒讀快取渲染
+    let cachedRaw = '';
+    try {
+      cachedRaw = sessionStorage.getItem(CACHE_KEY) || '';
+      if (cachedRaw) {
+        applyArchiveData(JSON.parse(cachedRaw));
+      }
+    } catch (_) {}
+
+    // 3. 背景拉取最新 data.json，若內容有更新則同步快取並重新渲染
     fetch('data.json', { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
-        archiveData = data;
-
-        allActiveDates.clear();
-        ['bubble', 'sns', 'media'].forEach(cat => {
-          (data[cat] || []).forEach(it => {
-            const nd = normDate(it.date);
-            if (nd) allActiveDates.add(nd);
-          });
-        });
-
-        renderDayPage();
+        const serialized = JSON.stringify(data);
+        try {
+          sessionStorage.setItem(CACHE_KEY, serialized);
+        } catch (_) {}
+        if (serialized !== cachedRaw) {
+          applyArchiveData(data);
+        }
+      })
+      .catch(() => {
+        if (!cachedRaw) {
+          applyArchiveData({ bubble: [], sns: [], media: [] });
+        }
       });
   </script>
 </body>

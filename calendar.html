@@ -708,11 +708,11 @@
       }
       monthBubbleStats.style.display = 'block';
       if (!hasLoadedData) {
-        monthBubbleStats.textContent = `📊20${yy}.${mm}：💬...`;
+        monthBubbleStats.textContent = `📊 20${yy}.${mm}：💬 ...`;
         return;
       }
       const count = bubbleMonthCountMap[yymm] || 0;
-      monthBubbleStats.textContent = `📊20${yy}.${mm}：💬${count}`;
+      monthBubbleStats.textContent = `📊 20${yy}.${mm}：💬 ${count}`;
     }
 
     function renderCalendar(hasLoadedData = true) {

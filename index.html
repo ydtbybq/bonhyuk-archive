@@ -16,6 +16,7 @@
       --orange-soft: #fff0e5; /* 淺橘色底（說明框用） */
       --text: #2b2623;        /* 主要深棕文字色 */
       --muted: #8c7f77;       /* 次要灰棕文字色 */
+      --note: #9c9189;        /* 底部說明小字淺灰棕 */
       --border: #f0e2d8;      /* 卡片與輸入框邊框色 */
     }
     * { box-sizing: border-box; }
@@ -36,86 +37,115 @@
        ========================================= */
     .container {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 28px;
-      padding: 36px 28px;
-      text-align: center;
+      padding: 28px 24px;
       box-shadow: 0 12px 32px rgba(255, 123, 41, 0.08);
     }
 
     /* =========================================
-       3. 偶像圓形漸層頭像框
+       3. 頂部個人檔案區（左頭像、右三行資訊）
        ========================================= */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
     .avatar-wrap {
-      width: 116px;
-      height: 116px;
-      margin: 0 auto 16px;
+      width: 80px;
+      height: 80px;
+      flex-shrink: 0;
       border-radius: 50%;
-      padding: 4px;
-      background: linear-gradient(135deg, #ff9d5c, var(--orange));
-      box-shadow: 0 6px 18px rgba(255, 123, 41, 0.25);
+      overflow: hidden;
+      background: #f5ece6;
     }
     .avatar-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 50%;
-      background: #ffe8d6;
       display: block;
     }
-
-    /* =========================================
-       4. 偶像名稱、IG 連結與備份時間區間
-       ========================================= */
+    .profile-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
     .artist-name {
-      font-size: 1.55rem;
+      font-size: 1.4rem;
       font-weight: 800;
-      margin: 0 0 6px;
-      letter-spacing: 0.5px;
+      margin: 0;
+      letter-spacing: 0.4px;
+      color: var(--text);
+    }
+    .bubble-bio {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
     }
     .ig-link {
       display: inline-block;
       color: var(--orange);
       text-decoration: none;
       font-weight: 600;
-      font-size: 0.95rem;
-      margin-bottom: 6px;
+      font-size: 0.9rem;
+      margin-bottom: 3px;
     }
     .ig-link:hover { text-decoration: underline; }
     .period {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      letter-spacing: 1px;
-      margin-bottom: 20px;
+      letter-spacing: 0.6px;
     }
 
     /* =========================================
-       5. 網站簡介與公告說明框
+       4. 網站簡介與特別感謝框（靠左＋中英雙語）
        ========================================= */
     .intro-box {
       background: var(--orange-soft);
       border: 1px dashed #ffd1b3;
       border-radius: 16px;
-      padding: 16px;
-      min-height: 76px;
-      margin-bottom: 22px;
-      font-size: 0.9rem;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.86rem;
+      line-height: 1.55;
       color: #6e5d53;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      text-align: left;
+    }
+    .intro-section + .intro-section {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #f0c9ad;
+    }
+    .intro-heading {
+      font-weight: 800;
+      color: #5a493f;
+      margin-bottom: 2px;
+    }
+    .bilingual-en {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1px;
     }
 
     /* =========================================
-       6. 泡泡暱稱輸入框與翻譯語言下拉選單
+       5. 泡泡暱稱輸入框與翻譯語言下拉選單
        ========================================= */
     .form-row {
       display: flex;
       gap: 8px;
       align-items: stretch;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .form-row input {
       flex: 1.2;
@@ -144,11 +174,11 @@
     .form-row select:focus { border-color: var(--orange); }
 
     /* =========================================
-       7. 進入網站主按鈕 (GO)
+       6. 進入網站主按鈕 (GO)
        ========================================= */
     .go-btn {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border: none;
       border-radius: 14px;
       background: var(--orange);
@@ -162,30 +192,61 @@
     }
     .go-btn:hover { background: var(--orange-hover); }
     .go-btn:active { transform: scale(0.98); }
+
+    /* =========================================
+       7. GO 按鈕下方精簡使用說明（淺灰色小字）
+       ========================================= */
+    .usage-notes {
+      margin-top: 14px;
+      padding: 0 4px;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: var(--note);
+      text-align: left;
+    }
+    .usage-item + .usage-item {
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- 【區塊一】首頁代表頭像 -->
-    <div class="avatar-wrap">
-      <!-- 可將下方 src 替換為你指定的首頁代表頭像檔名 -->
-      <img id="indexAvatar" src="profile/profile_260302_ig.jpg" alt="혀기🐶" />
-    </div>
+    <!-- 【區塊一】左頭像 ＋ 右側三行個人簡介 -->
+    <header class="profile-header">
+      <div class="avatar-wrap">
+        <img id="indexAvatar" src="profile/profile_260302_ig.jpg" alt="혀기🐶" />
+      </div>
+      <div class="profile-meta">
+        <div class="name-row">
+          <h1 class="artist-name">혀기🐶</h1>
+          <span class="bubble-bio">iE🤍</span>
+        </div>
+        <a class="ig-link" href="https://www.instagram.com/bonhyeo_k/" target="_blank" rel="noopener">@bonhyeo_k</a>
+        <div class="period">22.01.03 ~ 26.10.26</div>
+      </div>
+    </header>
 
-    <!-- 【區塊二】偶像代表符號、Instagram 連結與收錄時間區間 -->
-    <h1 class="artist-name">혀기🐶</h1>
-    <a class="ig-link" href="https://www.instagram.com/bonhyeo_k/" target="_blank" rel="noopener">@bonhyeo_k</a>
-    <div class="period">22.01.03 ~ 26.10.26</div>
+    <!-- 【區塊二】精簡公告與特別感謝（靠左＋中英雙語） -->
+    <section class="intro-box" id="siteIntro">
+      <div class="intro-section">
+        <div class="intro-heading">혀기🐶 Archive 施工中🚧</div>
+        <div>
+          設定好專屬暱稱後，盡情探索並回顧本奕閃亮的偶像時光吧 ✨
+          <span class="bilingual-en">Set your nickname and revisit Hyuk’s shining idol days ✨</span>
+        </div>
+      </div>
+      <div class="intro-section">
+        <div class="intro-heading">🤍 特別感謝 / Special Thanks</div>
+        <div>
+          Weibo：小狗营业不限时（Bilibili：叽咕米动物园）提供泡泡紀錄及翻譯協助
+          <span class="bilingual-en">Bubble logs &amp; translations by 小狗营业不限时 (Bilibili: 叽咕米动物园)</span>
+        </div>
+      </div>
+    </section>
 
-    <!-- 【區塊三】網站介紹說明框（未來可在此填入公告或使用說明） -->
-    <div class="intro-box" id="siteIntro">
-      <!-- 之後可在此填入網站說明 -->
-      <span>혀기🐶 Archive 施工中🚧<br>設定好專屬暱稱後，請盡情探索、回顧本奕閃亮的偶像時光吧 ✨<br>📌 使用說明<br>暱稱設定：僅套用於 Bubble 訊息中；若留白則自動顯示為 iE<br>語言與翻譯：目前僅提供繁體與簡體中文翻譯，敬請見諒 🙇‍♀️<br>選擇 Original 將以原文（韓文或日文等）顯示所有內容<br>🤍 特別感謝<br>Weibo：小狗营业不限时（Bilibili：叽咕米动物园）提供泡泡紀錄及翻譯協助</span>
-    </div>
-
-    <!-- 【區塊四】個人化設定區：左側輸入泡泡暱稱 (@@)、右側選擇翻譯語言 -->
+    <!-- 【區塊三】暱稱與語言設定 -->
     <div class="form-row">
-      <input type="text" id="nicknameInput" placeholder="Nickname (@@)" maxlength="20" />
+      <input type="text" id="nicknameInput" placeholder="Nickname (@@@)" maxlength="20" />
       <select id="langSelect" aria-label="Language">
         <option value="original">Original</option>
         <option value="zh-TW">繁體中文</option>
@@ -193,19 +254,27 @@
       </select>
     </div>
 
-    <!-- 【區塊五】確認設定並進入年份總覽頁 (years.html) -->
+    <!-- 【區塊四】進入網站主按鈕 (GO) -->
     <button class="go-btn" id="goBtn">GO</button>
+
+    <!-- 【區塊五】GO 按鈕下方使用說明（淺灰色小字＋中英雙語） -->
+    <footer class="usage-notes" aria-label="使用說明">
+      <div class="usage-item">
+        • 暱稱僅套用於 Bubble 訊息中；留白預設顯示為 iE。
+        <span class="bilingual-en">Nickname applies to Bubble messages only; defaults to "iE" when blank.</span>
+      </div>
+      <div class="usage-item">
+        • 目前僅提供繁／簡中文翻譯；選 Original 則顯示原文（韓文、日文等）。
+        <span class="bilingual-en">Traditional/Simplified Chinese translations only; "Original" shows raw text (KO/JP, etc.).</span>
+      </div>
+    </footer>
   </div>
 
   <script>
-    /* =========================================
-       A. 取得畫面元素與設定頭像破圖備援機制
-       ========================================= */
     const nicknameInput = document.getElementById('nicknameInput');
     const langSelect = document.getElementById('langSelect');
     const avatarImg = document.getElementById('indexAvatar');
 
-    // 若指定圖片暫時無法載入，自動退回備用頭像避免破圖
     avatarImg.addEventListener('error', () => {
       if (!avatarImg.dataset.fallback) {
         avatarImg.dataset.fallback = '1';
@@ -213,19 +282,13 @@
       }
     });
 
-    /* =========================================
-       B. 自動載入使用者上次儲存的暱稱與語言設定
-       ========================================= */
     const savedNick = localStorage.getItem('bh_nickname');
     const savedLang = localStorage.getItem('bh_lang');
     if (savedNick) nicknameInput.value = savedNick;
     if (savedLang) langSelect.value = savedLang;
 
-    /* =========================================
-       C. 點擊 GO 按鈕：儲存設定至瀏覽器並跳轉至 years.html
-       ========================================= */
     document.getElementById('goBtn').addEventListener('click', () => {
-      const nick = nicknameInput.value.trim() || 'iE'; // 若未填寫暱稱，預設使用粉絲名 iE
+      const nick = nicknameInput.value.trim() || 'iE';
       const lang = langSelect.value;
       localStorage.setItem('bh_nickname', nick);
       localStorage.setItem('bh_lang', lang);
